@@ -1,11 +1,11 @@
 import { Filter, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
+import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip } from 'react-leaflet';
 import { AnimatedNumber } from '../components/AnimatedNumber';
-import { MapDrawer } from '../components/MapDrawer';
+import { ProjectPopupCard } from '../components/MapDrawer';
 import { useData } from '../context/DataContext';
 import { formatRupiah, getStatusMeta } from '../lib/anomaly';
-import type { EnrichedProject, ProjectCategory, ProjectStatus } from '../types';
+import type { ProjectCategory, ProjectStatus } from '../types';
 
 export function DashboardPage() {
   const { projects, regions, loading } = useData();
@@ -47,11 +47,6 @@ export function DashboardPage() {
       return true;
     });
   }, [projects, regionFilter, categoryFilter, statusFilter, yearFilter, searchQuery]);
-
-  const selectedProject: EnrichedProject | null = useMemo(
-    () => filteredProjects.find((p) => p.id === selectedId) ?? projects.find((p) => p.id === selectedId) ?? null,
-    [filteredProjects, projects, selectedId]
-  );
 
   const kpi = useMemo(() => {
     const totalProjects = filteredProjects.length;
@@ -235,14 +230,22 @@ export function DashboardPage() {
                     </div>
                   </div>
                 </Tooltip>
+                <Popup
+                  minWidth={295}
+                  maxWidth={350}
+                  autoPanPaddingTopLeft={[20, 120]}
+                  autoPanPaddingBottomRight={[20, 20]}
+                  eventHandlers={{
+                    remove: () => setSelectedId((curr) => (curr === project.id ? null : curr)),
+                  }}
+                >
+                  <ProjectPopupCard project={project} />
+                </Popup>
               </CircleMarker>
             );
           })}
         </MapContainer>
       )}
-
-      {/* Side Drawer Preview */}
-      <MapDrawer project={selectedProject} onClose={() => setSelectedId(null)} />
     </div>
   );
 }

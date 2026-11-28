@@ -70,6 +70,27 @@
   box-shadow: none;
 }
 
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: auto !important;
+}
+
+.leaflet-popup-close-button {
+  color: #c3c3cc !important;
+  top: 10px !important;
+  right: 10px !important;
+  font-size: 18px !important;
+  width: 24px !important;
+  height: 24px !important;
+  line-height: 24px !important;
+  border-radius: 9999px;
+}
+
+.leaflet-popup-close-button:hover {
+  color: #ededf3 !important;
+  background: #272735;
+}
+
 .leaflet-control-zoom a {
   background-color: #1e1e2a !important;
   color: #ededf3 !important;
