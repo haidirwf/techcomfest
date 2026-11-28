@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  /* Colors from DESIGN.md */
+  --color-onyx-canvas: #171721;
+  --color-graphite-card: #1e1e2a;
+  --color-obsidian-button: #272735;
+  --color-slate-border: #70707d;
+  --color-mist-border: #e2e3ed;
+  --color-ash-text: #c3c3cc;
+  --color-ivory-text: #ededf3;
+  --color-cobalt: #5266eb;
+  --color-pure-white: #ffffff;
+
+  /* Semantic Status Colors (calibrated for dark Onyx/Graphite) */
+  --color-status-normal: #22c55e;
+  --color-status-overdue: #eab308;
+  --color-status-anomaly: #ef4444;
+
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Border Radius */
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-3xl: 32px;
+  --radius-3xl-2: 40px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #171721;
+    color: #ededf3;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 480;
+    letter-spacing: 0.01em;
+  }
+}
+
+.font-mono-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leaflet dark theme overrides for Onyx/Graphite integration */
+.leaflet-container {
+  background: #171721;
+  font-family: var(--font-sans);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #1e1e2a;
+  color: #ededf3;
+  border: 1px solid rgba(226, 227, 237, 0.14);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.leaflet-control-zoom a {
+  background-color: #1e1e2a !important;
+  color: #ededf3 !important;
+  border-color: rgba(226, 227, 237, 0.14) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #272735 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(23, 23, 33, 0.78) !important;
+  color: #c3c3cc !important;
+  font-size: 10px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #ededf3 !important;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #171721;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272735;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #70707d;
+}
