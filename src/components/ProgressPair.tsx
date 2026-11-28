@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 export function ProgressPair({
   budgetPct,
   physicalPct,
@@ -5,8 +7,16 @@ export function ProgressPair({
   budgetPct: number;
   physicalPct: number;
 }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
   const gap = budgetPct - physicalPct;
   const hasGapAnomaly = gap >= 20;
+  const targetBudget = mounted ? Math.min(100, Math.max(0, budgetPct)) : 0;
+  const targetPhysical = mounted ? Math.min(100, Math.max(0, physicalPct)) : 0;
 
   return (
     <div className="space-y-2.5">
@@ -17,8 +27,8 @@ export function ProgressPair({
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-[#272735]">
           <div
-            className="h-full rounded-full bg-[#5266eb] transition-all duration-300"
-            style={{ width: `${Math.min(100, Math.max(0, budgetPct))}%` }}
+            className="h-full rounded-full bg-[#5266eb] transition-all duration-700 ease-out"
+            style={{ width: `${targetBudget}%` }}
           />
         </div>
       </div>
@@ -36,10 +46,10 @@ export function ProgressPair({
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-[#272735]">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${
+            className={`h-full rounded-full transition-all duration-700 ease-out ${
               hasGapAnomaly ? 'bg-rose-500' : 'bg-emerald-500'
             }`}
-            style={{ width: `${Math.min(100, Math.max(0, physicalPct))}%` }}
+            style={{ width: `${targetPhysical}%` }}
           />
         </div>
       </div>

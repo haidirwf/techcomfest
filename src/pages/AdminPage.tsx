@@ -377,8 +377,8 @@ export function AdminPage() {
 
       {/* Add / Edit Project Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#e2e3ed]/16 bg-[#1e1e2a] p-6 sm:p-8">
+        <div className="animate-fade-in fixed inset-0 z-[1100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#e2e3ed]/16 bg-[#1e1e2a] p-6 sm:p-8">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-medium text-[#ededf3]">
                 {editingId ? 'Edit Data Proyek' : 'Tambah Proyek Infrastruktur'}

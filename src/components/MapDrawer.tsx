@@ -14,7 +14,10 @@ export function MapDrawer({ project, onClose }: MapDrawerProps) {
   if (!project) return null;
 
   return (
-    <aside className="fixed inset-x-3 bottom-3 z-[900] max-h-[75vh] overflow-y-auto rounded-[12px] border border-[#e2e3ed]/14 bg-[#1e1e2a] p-5 md:inset-x-auto md:right-4 md:top-20 md:bottom-4 md:w-[390px] md:max-h-none">
+    <aside
+      key={project.id}
+      className="animate-drawer-in fixed inset-x-3 bottom-3 z-[900] max-h-[75vh] overflow-y-auto rounded-[12px] border border-[#e2e3ed]/14 bg-[#1e1e2a] p-5 md:inset-x-auto md:right-4 md:top-20 md:bottom-4 md:w-[390px] md:max-h-none"
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
           <span className="font-mono-data text-xs text-[#c3c3cc]">{project.id}</span>

@@ -136,7 +136,7 @@ export function ProjectDetailPage() {
   const statusMeta = getStatusMeta(project.computed_status);
 
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
+    <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
       <Link
         to="/"
         className="inline-flex items-center gap-2 rounded-[40px] border border-[#e2e3ed]/20 px-4 py-1.5 text-xs text-[#ededf3] transition-colors hover:bg-[#272735]"

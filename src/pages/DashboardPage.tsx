@@ -1,6 +1,7 @@
 import { Filter, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { MapDrawer } from '../components/MapDrawer';
 import { useData } from '../context/DataContext';
 import { formatRupiah, getStatusMeta } from '../lib/anomaly';
@@ -66,7 +67,7 @@ export function DashboardPage() {
     <div className="relative h-[calc(100vh-4rem)] w-full overflow-hidden bg-[#171721]">
       {/* Top Floating KPI & Filter Bar */}
       <div className="pointer-events-none absolute inset-x-0 top-3 z-[800] mx-auto max-w-[1440px] px-3 sm:px-5">
-        <div className="pointer-events-auto flex flex-col gap-3 rounded-[12px] border border-[#e2e3ed]/12 bg-[#1e1e2a]/95 p-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
+        <div className="animate-fade-in-up pointer-events-auto flex flex-col gap-3 rounded-[12px] border border-[#e2e3ed]/12 bg-[#1e1e2a]/95 p-3.5 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
           {/* KPI Summary */}
           <div className="grid grid-cols-3 gap-3 lg:flex lg:items-center lg:gap-6">
             <div>
@@ -74,7 +75,7 @@ export function DashboardPage() {
                 Proyek Aktif
               </span>
               <p className="font-mono-data text-lg font-medium text-[#ededf3]">
-                {kpi.totalProjects}
+                <AnimatedNumber value={kpi.totalProjects} />
               </p>
             </div>
             <div className="border-l border-[#e2e3ed]/12 pl-3 lg:pl-6">
@@ -82,7 +83,10 @@ export function DashboardPage() {
                 Anggaran Terserap
               </span>
               <p className="font-mono-data text-lg font-medium text-[#ededf3]">
-                {formatRupiah(kpi.totalAbsorbedRp, true)}
+                <AnimatedNumber
+                  value={kpi.totalAbsorbedRp}
+                  formatter={(v) => formatRupiah(v, true)}
+                />
               </p>
             </div>
             <div className="border-l border-[#e2e3ed]/12 pl-3 lg:pl-6">
@@ -90,7 +94,7 @@ export function DashboardPage() {
                 Status Anomali
               </span>
               <p className="font-mono-data text-lg font-medium text-rose-400">
-                {kpi.anomalyCount}
+                <AnimatedNumber value={kpi.anomalyCount} />
               </p>
             </div>
           </div>

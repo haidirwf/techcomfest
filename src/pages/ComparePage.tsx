@@ -138,7 +138,7 @@ export function ComparePage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
+    <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
       {/* Header & Region Selectors */}
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
