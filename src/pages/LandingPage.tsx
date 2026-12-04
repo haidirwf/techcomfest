@@ -1,17 +1,14 @@
 import {
   AlertTriangle,
-  ArrowRight,
   Camera,
   CheckCircle2,
   GitCompare,
-  Layers,
   MapPin,
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
-import { Link } from 'react-router-dom';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { ProgressPair } from '../components/ProgressPair';
 import { StatusBadge } from '../components/StatusBadge';
@@ -126,17 +123,6 @@ export function LandingPage() {
               anggaran antar kecamatan, mendeteksi anomali biaya maupun serapan secara otomatis, dan
               membuka verifikasi foto lapangan oleh warga.
             </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/peta" className="btn btn-primary btn-lg">
-                <span>Jelajahi Peta Infrastruktur</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/compare" className="btn btn-secondary btn-lg">
-                <GitCompare className="h-4 w-4 text-[var(--text-3)]" />
-                <span>Komparasi Wilayah</span>
-              </Link>
-            </div>
           </div>
 
           {/* Live Telemetry Summary Card */}
@@ -441,13 +427,6 @@ export function LandingPage() {
               Setiap status peringatan dihitung terbuka berdasarkan tiga ambang batas terukur:
             </p>
           </div>
-          <Link
-            to="/peta"
-            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--accent)] hover:underline"
-          >
-            <span>Lihat di Peta</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
         </div>
 
         <div className="mt-5 grid gap-4 md:grid-cols-3">
@@ -503,13 +482,6 @@ export function LandingPage() {
                 Proyek aktif yang terdeteksi memiliki deviasi anggaran, progres, atau audit warga.
               </p>
             </div>
-            <Link
-              to="/peta"
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--accent)] hover:underline"
-            >
-              <span>Buka Semua di Peta</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -548,13 +520,9 @@ export function LandingPage() {
                   <span className="font-mono-data text-[12.5px] font-medium text-[var(--text)]">
                     {formatRupiah(project.budget_rp, true)}
                   </span>
-                  <Link
-                    to={`/project/${project.id}`}
-                    className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--accent)] hover:underline"
-                  >
-                    <span>Detail &amp; Audit</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <span className="font-mono-data text-[11.5px] text-[var(--text-3)]">
+                    {project.audit_total} audit warga
+                  </span>
                 </div>
               </article>
             ))}
@@ -577,12 +545,6 @@ export function LandingPage() {
               Periksa realisasi anggaran proyek infrastruktur di Kota Semarang atau kirimkan bukti
               foto lapangan langsung dari lokasi.
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to="/peta" className="btn btn-primary btn-lg">
-              <Layers className="h-4 w-4" />
-              <span>Buka Peta GIS</span>
-            </Link>
           </div>
         </div>
       </section>
