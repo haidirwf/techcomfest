@@ -1,5 +1,6 @@
 import {
   CheckCircle2,
+  ChevronDown,
   Edit3,
   Lock,
   LogOut,
@@ -12,7 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
-import { CircleMarker, MapContainer, TileLayer, useMapEvents } from 'react-leaflet';
+import { CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
 import { useData } from '../context/DataContext';
@@ -30,6 +31,19 @@ function CoordinatePicker({
   lng: number;
   onPick: (lat: number, lng: number) => void;
 }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, [map]);
+
+  useEffect(() => {
+    map.panTo([lat, lng]);
+  }, [lat, lng, map]);
+
   useMapEvents({
     click(e) {
       onPick(Number(e.latlng.lat.toFixed(5)), Number(e.latlng.lng.toFixed(5)));
@@ -83,6 +97,7 @@ export function AdminPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<Omit<Project, 'id'>>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [tableSearch, setTableSearch] = useState('');
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
@@ -122,12 +137,14 @@ export function AdminPage() {
 
   const openCreateModal = () => {
     setEditingId(null);
+    setSaveError(null);
     setForm(EMPTY_FORM);
     setModalOpen(true);
   };
 
   const openEditModal = (project: EnrichedProject) => {
     setEditingId(project.id);
+    setSaveError(null);
     setForm({
       region_id: project.region_id,
       title: project.title,
@@ -152,6 +169,7 @@ export function AdminPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setSaveError(null);
     try {
       if (editingId) {
         await editProject(editingId, form);
@@ -159,6 +177,8 @@ export function AdminPage() {
         await addProject(form);
       }
       setModalOpen(false);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan proyek.');
     } finally {
       setSaving(false);
     }
@@ -480,213 +500,272 @@ export function AdminPage() {
         <div
           className="animate-fade-in fixed inset-0 z-[1100] flex items-center justify-center p-4 backdrop-blur-sm"
           style={{ backgroundColor: 'var(--overlay)' }}
+          onClick={() => setModalOpen(false)}
         >
-          <div className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[var(--shadow-pop)] sm:p-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[19px] font-semibold text-[var(--text)]">
+          <div
+            className="animate-modal-in flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-pop)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-[var(--divider)] px-6 py-4">
+              <h2 className="text-[18px] font-semibold text-[var(--text)]">
                 {editingId ? 'Edit Data Proyek' : 'Tambah Proyek Infrastruktur'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
+                aria-label="Tutup modal"
                 className="btn btn-ghost btn-sm w-[28px] px-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="mt-5 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Judul Proyek
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.title}
-                    onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
+            <form onSubmit={handleSave} className="flex min-h-0 flex-1 flex-col">
+              <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Judul Proyek
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Contoh: Peningkatan Jalan Prof. Soedarto Segmen II"
+                      value={form.title}
+                      onChange={(e) => setForm({ ...form, title: e.target.value })}
+                      className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] placeholder-[var(--text-4)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Kecamatan
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={form.region_id}
+                        onChange={(e) => {
+                          const nextRegionId = e.target.value;
+                          const reg = regions.find((r) => r.id === nextRegionId);
+                          setForm((prev) => ({
+                            ...prev,
+                            region_id: nextRegionId,
+                            ...(!editingId && reg
+                              ? { lat: reg.center_lat, lng: reg.center_lng }
+                              : {}),
+                          }));
+                        }}
+                        className="h-[36px] w-full appearance-none rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] pl-3 pr-8 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                      >
+                        {regions.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            Kec. {r.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Kategori
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={form.category}
+                        onChange={(e) =>
+                          setForm({ ...form, category: e.target.value as ProjectCategory })
+                        }
+                        className="h-[36px] w-full appearance-none rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] pl-3 pr-8 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                      >
+                        <option value="Jalan">Jalan</option>
+                        <option value="Jembatan">Jembatan</option>
+                        <option value="Drainase">Drainase</option>
+                        <option value="Fasum">Fasum</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Kontraktor Pelaksana
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Contoh: PT Karya Konstruksi"
+                      value={form.contractor}
+                      onChange={(e) => setForm({ ...form, contractor: e.target.value })}
+                      className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] placeholder-[var(--text-4)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Sumber Dana
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={form.funding_source}
+                      onChange={(e) => setForm({ ...form, funding_source: e.target.value })}
+                      className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Nilai Kontrak (Rp)
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={0}
+                      value={form.budget_rp}
+                      onChange={(e) => setForm({ ...form, budget_rp: Number(e.target.value) })}
+                      className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Tahun Anggaran
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={2020}
+                      max={2035}
+                      value={form.fiscal_year}
+                      onChange={(e) => setForm({ ...form, fiscal_year: Number(e.target.value) })}
+                      className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Volume
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      required
+                      min={0.1}
+                      value={form.volume}
+                      onChange={(e) => setForm({ ...form, volume: Number(e.target.value) })}
+                      className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Satuan (km, meter, paket)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={form.unit}
+                      onChange={(e) => setForm({ ...form, unit: e.target.value })}
+                      className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Serapan Anggaran ({form.budget_absorbed_pct}%)
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={form.budget_absorbed_pct}
+                      onChange={(e) =>
+                        setForm({ ...form, budget_absorbed_pct: Number(e.target.value) })
+                      }
+                      className="w-full accent-[var(--accent)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Progres Fisik ({form.physical_progress_pct}%)
+                    </label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={form.physical_progress_pct}
+                      onChange={(e) =>
+                        setForm({ ...form, physical_progress_pct: Number(e.target.value) })
+                      }
+                      className="w-full accent-[var(--green)]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Tanggal Mulai
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={form.start_date}
+                      onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+                      className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                      Target Selesai
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={form.end_date}
+                      onChange={(e) => setForm({ ...form, end_date: e.target.value })}
+                      className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </div>
                 </div>
 
+                {/* Interactive Coordinate Picker Map */}
                 <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Kecamatan
-                  </label>
-                  <select
-                    value={form.region_id}
-                    onChange={(e) => setForm({ ...form, region_id: e.target.value })}
-                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  >
-                    {regions.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        Kec. {r.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="mb-1.5 flex items-center justify-between text-[12px] text-[var(--text-2)]">
+                    <span>Klik peta untuk menentukan titik koordinat lokasi proyek</span>
+                    <span className="font-mono-data font-medium text-[var(--text)]">
+                      {form.lat}, {form.lng}
+                    </span>
+                  </div>
+                  <div className="h-44 overflow-hidden rounded-[var(--r)] border border-[var(--border)]">
+                    <MapContainer
+                      center={[form.lat, form.lng]}
+                      zoom={13}
+                      className="h-full w-full"
+                    >
+                      <TileLayer
+                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      />
+                      <CoordinatePicker
+                        lat={form.lat}
+                        lng={form.lng}
+                        onPick={(lat, lng) => setForm((prev) => ({ ...prev, lat, lng }))}
+                      />
+                    </MapContainer>
+                  </div>
                 </div>
 
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Kategori
-                  </label>
-                  <select
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm({ ...form, category: e.target.value as ProjectCategory })
-                    }
-                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  >
-                    <option value="Jalan">Jalan</option>
-                    <option value="Jembatan">Jembatan</option>
-                    <option value="Drainase">Drainase</option>
-                    <option value="Fasum">Fasum</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Kontraktor
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.contractor}
-                    onChange={(e) => setForm({ ...form, contractor: e.target.value })}
-                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Nilai Kontrak (Rp)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={0}
-                    value={form.budget_rp}
-                    onChange={(e) => setForm({ ...form, budget_rp: Number(e.target.value) })}
-                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Volume
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    required
-                    min={0.1}
-                    value={form.volume}
-                    onChange={(e) => setForm({ ...form, volume: Number(e.target.value) })}
-                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Satuan (km, meter, paket)
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.unit}
-                    onChange={(e) => setForm({ ...form, unit: e.target.value })}
-                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Serapan Anggaran ({form.budget_absorbed_pct}%)
-                  </label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={form.budget_absorbed_pct}
-                    onChange={(e) =>
-                      setForm({ ...form, budget_absorbed_pct: Number(e.target.value) })
-                    }
-                    className="w-full accent-[var(--accent)]"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Progres Fisik ({form.physical_progress_pct}%)
-                  </label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={form.physical_progress_pct}
-                    onChange={(e) =>
-                      setForm({ ...form, physical_progress_pct: Number(e.target.value) })
-                    }
-                    className="w-full accent-[var(--green)]"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Tanggal Mulai
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={form.start_date}
-                    onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                    Target Selesai
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={form.end_date}
-                    onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
+                {saveError && (
+                  <p className="rounded-[var(--r-sm)] border border-[color-mix(in_srgb,var(--red)_30%,transparent)] bg-[color-mix(in_srgb,var(--red)_10%,transparent)] px-3 py-2 text-[12.5px] text-[var(--red)]">
+                    {saveError}
+                  </p>
+                )}
               </div>
 
-              {/* Interactive Coordinate Picker Map */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between text-[12px] text-[var(--text-2)]">
-                  <span>Klik peta untuk menentukan titik koordinat lokasi proyek</span>
-                  <span className="font-mono-data font-medium text-[var(--text)]">
-                    {form.lat}, {form.lng}
-                  </span>
-                </div>
-                <div className="h-44 overflow-hidden rounded-[var(--r)] border border-[var(--border)]">
-                  <MapContainer
-                    center={[form.lat, form.lng]}
-                    zoom={12}
-                    className="h-full w-full"
-                  >
-                    <TileLayer
-                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                      url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    />
-                    <CoordinatePicker
-                      lat={form.lat}
-                      lng={form.lng}
-                      onPick={(lat, lng) => setForm((prev) => ({ ...prev, lat, lng }))}
-                    />
-                  </MapContainer>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2.5 pt-2">
+              <div className="flex shrink-0 justify-end gap-2.5 border-t border-[var(--divider)] bg-[var(--sunken)] px-6 py-3.5">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
