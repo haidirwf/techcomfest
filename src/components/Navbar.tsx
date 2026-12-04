@@ -5,7 +5,6 @@ import { useTheme } from '../context/ThemeContext';
 export function Navbar() {
   const { pathname } = useLocation();
   const isLanding = pathname === '/';
-  const isFullWidth = pathname === '/peta';
   const { theme, toggleTheme } = useTheme();
 
   const navItems = [
@@ -17,11 +16,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-[1000] border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md">
-      <div
-        className={`flex h-12 items-center justify-between px-4 sm:px-6 ${
-          isFullWidth ? 'w-full' : 'mx-auto max-w-[1440px]'
-        }`}
-      >
+      <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 items-center justify-center rounded-[var(--r-sm)] border border-[var(--border-strong)] bg-[var(--surface-2)]">
             <div className="h-3 w-3 rounded-[var(--r-full)] border-2 border-[var(--accent)]" />
