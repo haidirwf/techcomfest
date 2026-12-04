@@ -1,5 +1,5 @@
-import { ArrowRight, List, Map as MapIcon, RotateCcw, Search } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ChevronDown, List, Map as MapIcon, RotateCcw, Search } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import { AnimatedNumber } from '../components/AnimatedNumber';
@@ -9,8 +9,23 @@ import { useData } from '../context/DataContext';
 import { formatRupiah, getStatusMeta } from '../lib/anomaly';
 import type { EnrichedProject, ProjectCategory, ProjectStatus } from '../types';
 
-function MapFocusController({ selected }: { selected: EnrichedProject | undefined }) {
+function MapFocusController({
+  selected,
+  projects,
+}: {
+  selected: EnrichedProject | undefined;
+  projects: EnrichedProject[];
+}) {
   const map = useMap();
+  const hasFittedInitial = useRef(false);
+
+  useEffect(() => {
+    if (!hasFittedInitial.current && projects.length > 0) {
+      hasFittedInitial.current = true;
+      const bounds = projects.map((p) => [p.lat, p.lng] as [number, number]);
+      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 13 });
+    }
+  }, [projects, map]);
 
   useEffect(() => {
     if (selected) {
@@ -99,7 +114,7 @@ export function DashboardPage() {
     <div className="flex h-[calc(100vh-3rem)] w-full flex-col overflow-hidden bg-[var(--bg)]">
       {/* Row 1: Compact Header, Inline KPIs & View Switcher */}
       <div className="shrink-0 border-b border-[var(--divider)] bg-[var(--surface)] px-4 py-2.5 sm:px-6">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <h1 className="text-[14.5px] font-semibold tracking-[-0.01em] text-[var(--text)]">
               Peta Infrastruktur
@@ -178,7 +193,7 @@ export function DashboardPage() {
 
       {/* Row 2: Single-Baseline Filter Toolbar */}
       <div className="shrink-0 border-b border-[var(--border)] bg-[var(--bg)] px-4 py-2 sm:px-6">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-[200px] flex-1 sm:max-w-[260px]">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
             <input
@@ -190,58 +205,70 @@ export function DashboardPage() {
             />
           </div>
 
-          <select
-            value={regionFilter}
-            onChange={(e) => setRegionFilter(e.target.value)}
-            aria-label="Filter Kecamatan"
-            className="h-[30px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="all">Semua Kecamatan</option>
-            {regions.map((r) => (
-              <option key={r.id} value={r.id}>
-                Kec. {r.name}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={regionFilter}
+              onChange={(e) => setRegionFilter(e.target.value)}
+              aria-label="Filter Kecamatan"
+              className="h-[30px] appearance-none rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] pl-2.5 pr-7 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              <option value="all">Semua Kecamatan</option>
+              {regions.map((r) => (
+                <option key={r.id} value={r.id}>
+                  Kec. {r.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
+          </div>
 
-          <select
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value as ProjectCategory | 'all')}
-            aria-label="Filter Kategori"
-            className="h-[30px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="all">Semua Kategori</option>
-            <option value="Jalan">Jalan</option>
-            <option value="Jembatan">Jembatan</option>
-            <option value="Drainase">Drainase</option>
-            <option value="Fasum">Fasum</option>
-          </select>
+          <div className="relative">
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value as ProjectCategory | 'all')}
+              aria-label="Filter Kategori"
+              className="h-[30px] appearance-none rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] pl-2.5 pr-7 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              <option value="all">Semua Kategori</option>
+              <option value="Jalan">Jalan</option>
+              <option value="Jembatan">Jembatan</option>
+              <option value="Drainase">Drainase</option>
+              <option value="Fasum">Fasum</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
+          </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as ProjectStatus | 'all')}
-            aria-label="Filter Status"
-            className="h-[30px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="all">Semua Status</option>
-            <option value="on_track">Sesuai Jadwal / Selesai</option>
-            <option value="overdue">Terlambat</option>
-            <option value="anomaly">Terdeteksi Anomali</option>
-          </select>
+          <div className="relative">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as ProjectStatus | 'all')}
+              aria-label="Filter Status"
+              className="h-[30px] appearance-none rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] pl-2.5 pr-7 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              <option value="all">Semua Status</option>
+              <option value="on_track">Sesuai Jadwal / Selesai</option>
+              <option value="overdue">Terlambat</option>
+              <option value="anomaly">Terdeteksi Anomali</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
+          </div>
 
-          <select
-            value={yearFilter}
-            onChange={(e) => setYearFilter(e.target.value)}
-            aria-label="Filter Tahun Anggaran"
-            className="h-[30px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="all">Semua Tahun</option>
-            {years.map((y) => (
-              <option key={y} value={String(y)}>
-                TA {y}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={yearFilter}
+              onChange={(e) => setYearFilter(e.target.value)}
+              aria-label="Filter Tahun Anggaran"
+              className="h-[30px] appearance-none rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] pl-2.5 pr-7 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              <option value="all">Semua Tahun</option>
+              {years.map((y) => (
+                <option key={y} value={String(y)}>
+                  TA {y}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
+          </div>
         </div>
       </div>
 
@@ -320,7 +347,7 @@ export function DashboardPage() {
         <div className="flex min-h-0 flex-1">
           {/* Left Project Sidebar */}
           <aside className="hidden w-[340px] shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-side)] lg:flex xl:w-[368px]">
-            <div className="flex items-center justify-between border-b border-[var(--divider)] px-4 py-2.5">
+            <div className="flex items-center justify-between border-b border-[var(--divider)] px-4 py-2.5 sm:px-6">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                 Daftar Proyek ({filteredProjects.length})
               </span>
@@ -335,7 +362,7 @@ export function DashboardPage() {
               )}
             </div>
 
-            <div className="flex-1 space-y-2 overflow-y-auto p-3">
+            <div className="flex-1 space-y-2.5 overflow-y-auto px-4 py-3 sm:px-6">
               {filteredProjects.map((project) => {
                 const isSelected = project.id === selectedId;
                 return (
@@ -410,7 +437,7 @@ export function DashboardPage() {
               zoomControl={true}
               className="h-full w-full"
             >
-              <MapFocusController selected={selectedProject} />
+              <MapFocusController selected={selectedProject} projects={filteredProjects} />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
