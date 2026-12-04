@@ -351,10 +351,10 @@ export function DashboardPage() {
           </div>
         </section>
       ) : (
-        <section className="card mt-6 grid overflow-hidden lg:h-[620px] lg:grid-cols-12">
+        <section className="card mt-6 flex flex-col overflow-hidden lg:h-[640px] lg:flex-row">
           {/* Left Project Sidebar */}
-          <aside className="flex max-h-[340px] flex-col border-b border-[var(--border)] bg-[var(--surface)] lg:col-span-4 lg:max-h-none lg:border-b-0 lg:border-r">
-            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-side)] px-4 py-2.5 sm:px-5">
+          <aside className="flex max-h-[340px] flex-col border-b border-[var(--border)] bg-[var(--bg-side)] lg:max-h-none lg:w-[360px] lg:shrink-0 lg:border-b-0 lg:border-r">
+            <div className="flex items-center justify-between border-b border-[var(--divider)] px-4 py-2.5 sm:px-5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                 Daftar Proyek ({filteredProjects.length})
               </span>
@@ -369,10 +369,9 @@ export function DashboardPage() {
               )}
             </div>
 
-            <div className="flex-1 divide-y divide-[var(--divider)] overflow-y-auto">
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-3.5">
               {filteredProjects.map((project) => {
                 const isSelected = project.id === selectedId;
-                const statusMeta = getStatusMeta(project.computed_status);
                 return (
                   <div
                     key={project.id}
@@ -385,10 +384,10 @@ export function DashboardPage() {
                         setSelectedId(project.id);
                       }
                     }}
-                    className={`cursor-pointer border-l-2 px-4 py-3.5 transition-colors sm:px-5 ${
+                    className={`cursor-pointer rounded-[var(--r)] border p-3.5 transition-all ${
                       isSelected
-                        ? 'border-l-[var(--accent)] bg-[var(--accent-soft)]'
-                        : 'border-l-transparent hover:bg-[var(--surface-2)]'
+                        ? 'border-[var(--accent)] bg-[var(--surface)] shadow-[var(--shadow-sm)]'
+                        : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -398,37 +397,28 @@ export function DashboardPage() {
                       <StatusBadge status={project.computed_status} />
                     </div>
 
-                    <h3 className="mt-1.5 line-clamp-2 text-[13.5px] font-semibold leading-snug text-[var(--text)]">
+                    <h3 className="mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--text)]">
                       {project.title}
                     </h3>
 
-                    <p className="mt-1 text-[12px] text-[var(--text-2)]">
-                      Kec. {project.region_name} • {project.category} •{' '}
-                      <span className="font-mono-data font-medium text-[var(--text)]">
-                        {formatRupiah(project.budget_rp, true)}
-                      </span>
+                    <p className="mt-1 text-[11.5px] text-[var(--text-2)]">
+                      Kec. {project.region_name} • {project.category}
                     </p>
 
-                    <div className="mt-2.5 flex items-center justify-between gap-3">
-                      <div className="flex flex-1 items-center gap-2">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-[var(--r-full)] bg-[var(--surface-3)]">
-                          <div
-                            className="h-full rounded-[var(--r-full)] transition-all duration-300"
-                            style={{
-                              width: `${Math.min(100, Math.max(0, project.physical_progress_pct))}%`,
-                              backgroundColor: statusMeta.color,
-                            }}
-                          />
-                        </div>
-                        <span className="font-mono-data text-[11px] text-[var(--text-3)]">
-                          {project.physical_progress_pct}%
+                    <div className="mt-2.5 flex items-center justify-between border-t border-[var(--divider)] pt-2 text-[11.5px]">
+                      <div className="flex items-center gap-2 font-mono-data">
+                        <span className="font-medium text-[var(--text)]">
+                          {formatRupiah(project.budget_rp, true)}
+                        </span>
+                        <span className="text-[var(--text-4)]">•</span>
+                        <span className="text-[var(--text-3)]">
+                          Fisik {project.physical_progress_pct}%
                         </span>
                       </div>
-
                       <Link
                         to={`/project/${project.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-[var(--accent)] hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
                       >
                         <span>Detail</span>
                         <ArrowRight className="h-3 w-3" />
@@ -439,7 +429,7 @@ export function DashboardPage() {
               })}
 
               {filteredProjects.length === 0 && (
-                <div className="p-8 text-center text-[13px] text-[var(--text-3)]">
+                <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-[12.5px] text-[var(--text-3)]">
                   Tidak ada proyek yang sesuai dengan filter.
                 </div>
               )}
@@ -447,7 +437,7 @@ export function DashboardPage() {
           </aside>
 
           {/* Right Map Canvas */}
-          <div className="relative h-[420px] lg:col-span-8 lg:h-full">
+          <div className="relative h-[420px] min-w-0 flex-1 lg:h-full">
             <MapContainer
               center={[-7.028, 110.425]}
               zoom={12}
