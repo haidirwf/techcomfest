@@ -130,7 +130,17 @@ export async function deleteProject(id: string): Promise<void> {
   );
 }
 
+const ALLOWED_AUDIT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_AUDIT_IMAGE_BYTES = 5 * 1024 * 1024;
+
 export async function uploadAuditPhoto(file: File): Promise<string> {
+  if (!ALLOWED_AUDIT_IMAGE_TYPES.includes(file.type)) {
+    throw new Error('Format foto harus JPG, PNG, atau WebP.');
+  }
+  if (file.size > MAX_AUDIT_IMAGE_BYTES) {
+    throw new Error('Ukuran foto maksimal 5 MB.');
+  }
+
   if (isSupabaseConfigured && supabase) {
     const ext = file.name.split('.').pop() || 'jpg';
     const fileName = `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
@@ -143,7 +153,7 @@ export async function uploadAuditPhoto(file: File): Promise<string> {
     return data.publicUrl;
   }
 
-  // Local fallback: convert image to compressed data URL
+  // Local fallback: convert image to data URL
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
@@ -160,7 +170,7 @@ export async function submitCitizenAudit(input: {
   verdict: 'match' | 'mismatch';
 }): Promise<CitizenAudit> {
   const audit: CitizenAudit = {
-    id: `AUD-${String(Date.now()).slice(-5)}`,
+    id: `AUD-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     project_id: input.project_id,
     reporter_name: input.reporter_name.trim() || 'Anonim',
     photo_url: input.photo_url,

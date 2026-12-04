@@ -131,115 +131,124 @@ export function ComparePage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[1200px] px-4 py-12 text-sm text-[#c3c3cc]">
+      <div className="mx-auto max-w-[1200px] px-4 py-12 text-[13.5px] text-[var(--text-2)] sm:px-6">
         Memuat data komparasi spasial...
       </div>
     );
   }
 
   return (
-    <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
+    <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
       {/* Header & Region Selectors */}
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[#c3c3cc]">
-            <GitCompare className="h-3.5 w-3.5 text-[#5266eb]" />
-            <span>Komparasi Spasial Antar Kecamatan</span>
-          </div>
-          <h1 className="mt-2 text-2xl font-medium tracking-tight text-[#ededf3] sm:text-3xl">
-            Efisiensi Anggaran & Realisasi Wilayah
-          </h1>
-          <p className="mt-1.5 text-sm text-[#c3c3cc]">
-            Bandingkan alokasi dana, biaya satuan infrastruktur, dan tingkat anomali secara berdampingan.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+      <section className="card relative overflow-hidden p-6 sm:p-8">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse at top right, var(--accent-soft), transparent 60%)',
+          }}
+        />
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#c3c3cc]">
-              Wilayah A
-            </label>
-            <select
-              value={effectiveA}
-              onChange={(e) => setRegionAId(e.target.value)}
-              className="rounded-[32px] border border-[#e2e3ed]/20 bg-[#1e1e2a] px-4 py-2 text-sm text-[#ededf3] focus:border-[#5266eb] focus:outline-none"
-            >
-              {regions.map((r) => (
-                <option key={r.id} value={r.id}>
-                  Kec. {r.name}
-                </option>
-              ))}
-            </select>
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+              <GitCompare className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span>Komparasi Spasial Antar Kecamatan</span>
+            </div>
+            <h1 className="mt-2 text-[23px] font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[28px]">
+              Efisiensi Anggaran &amp; Realisasi Wilayah
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-[13.5px] text-[var(--text-2)]">
+              Bandingkan alokasi dana, biaya satuan infrastruktur, dan tingkat anomali secara
+              berdampingan.
+            </p>
           </div>
 
-          <span className="mt-5 text-xs font-medium text-[#c3c3cc]">vs</span>
+          <div className="flex flex-wrap items-center gap-3 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                Wilayah A
+              </label>
+              <select
+                value={effectiveA}
+                onChange={(e) => setRegionAId(e.target.value)}
+                className="h-[34px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                {regions.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    Kec. {r.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div>
-            <label className="mb-1 block text-[11px] uppercase tracking-wider text-[#c3c3cc]">
-              Wilayah B
-            </label>
-            <select
-              value={effectiveB}
-              onChange={(e) => setRegionBId(e.target.value)}
-              className="rounded-[32px] border border-[#e2e3ed]/20 bg-[#1e1e2a] px-4 py-2 text-sm text-[#ededf3] focus:border-[#5266eb] focus:outline-none"
-            >
-              {regions.map((r) => (
-                <option key={r.id} value={r.id}>
-                  Kec. {r.name}
-                </option>
-              ))}
-            </select>
+            <span className="mt-5 text-[12px] font-medium text-[var(--text-3)]">vs</span>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                Wilayah B
+              </label>
+              <select
+                value={effectiveB}
+                onChange={(e) => setRegionBId(e.target.value)}
+                className="h-[34px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+              >
+                {regions.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    Kec. {r.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Side-by-Side Metric Cards */}
-      <section className="mt-8 grid gap-6 md:grid-cols-2">
+      <section className="mt-6 grid gap-6 md:grid-cols-2">
         {[
-          { label: 'Wilayah A', data: metricsA, accent: '#5266eb' },
-          { label: 'Wilayah B', data: metricsB, accent: '#22c55e' },
+          { label: 'Wilayah A', data: metricsA, accent: 'var(--accent)' },
+          { label: 'Wilayah B', data: metricsB, accent: 'var(--green)' },
         ].map(({ label, data, accent }) => (
-          <div
-            key={label}
-            className="rounded-[12px] border border-[#e2e3ed]/10 bg-[#1e1e2a] p-6 sm:p-8"
-          >
-            <div className="flex items-center justify-between border-b border-[#e2e3ed]/10 pb-4">
+          <div key={label} className="card p-6">
+            <div className="flex items-center justify-between border-b border-[var(--divider)] pb-4">
               <div>
-                <span className="text-xs uppercase tracking-wider text-[#c3c3cc]">{label}</span>
-                <h2 className="mt-0.5 text-xl font-medium text-[#ededf3]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  {label}
+                </span>
+                <h2 className="mt-0.5 text-[19px] font-semibold text-[var(--text)]">
                   Kec. {data.regionName}
                 </h2>
               </div>
               <span
-                className="h-3 w-8 rounded-full"
+                className="h-2.5 w-8 rounded-[var(--r-full)]"
                 style={{ backgroundColor: accent }}
               />
             </div>
 
-            <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5">
-              <div className="rounded-[12px] bg-[#171721] p-4">
-                <span className="text-xs text-[#c3c3cc]">Total Anggaran</span>
-                <p className="font-mono-data mt-1 text-lg font-medium text-[#ededf3]">
+            <div className="mt-5 grid grid-cols-2 gap-3.5">
+              <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
+                <span className="text-[12px] text-[var(--text-2)]">Total Anggaran</span>
+                <p className="font-mono-data mt-1 text-[17px] font-semibold text-[var(--text)]">
                   {formatRupiah(data.totalBudget, true)}
                 </p>
               </div>
-              <div className="rounded-[12px] bg-[#171721] p-4">
-                <span className="text-xs text-[#c3c3cc]">Jumlah Proyek</span>
-                <p className="font-mono-data mt-1 text-lg font-medium text-[#ededf3]">
+              <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
+                <span className="text-[12px] text-[var(--text-2)]">Jumlah Proyek</span>
+                <p className="font-mono-data mt-1 text-[17px] font-semibold text-[var(--text)]">
                   {data.projectCount} proyek
                 </p>
               </div>
-              <div className="rounded-[12px] bg-[#171721] p-4">
-                <span className="text-xs text-[#c3c3cc]">Ketepatan Waktu</span>
-                <p className="font-mono-data mt-1 text-lg font-medium text-emerald-400">
+              <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
+                <span className="text-[12px] text-[var(--text-2)]">Ketepatan Waktu</span>
+                <p className="font-mono-data mt-1 text-[17px] font-semibold text-[var(--green)]">
                   {data.onTimePct}%
                 </p>
               </div>
-              <div className="rounded-[12px] bg-[#171721] p-4">
-                <span className="text-xs text-[#c3c3cc]">Proyek Anomali</span>
+              <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
+                <span className="text-[12px] text-[var(--text-2)]">Proyek Anomali</span>
                 <p
-                  className={`font-mono-data mt-1 text-lg font-medium ${
-                    data.anomalyCount > 0 ? 'text-rose-400' : 'text-[#ededf3]'
+                  className={`font-mono-data mt-1 text-[17px] font-semibold ${
+                    data.anomalyCount > 0 ? 'text-[var(--red)]' : 'text-[var(--text)]'
                   }`}
                 >
                   {data.anomalyCount} proyek
@@ -247,11 +256,11 @@ export function ComparePage() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-[12px] bg-[#171721] p-4">
-              <span className="text-xs text-[#c3c3cc]">
+            <div className="mt-3.5 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
+              <span className="text-[12px] text-[var(--text-2)]">
                 Rata-rata Biaya per Satuan Jalan (Rp/km)
               </span>
-              <p className="font-mono-data mt-1 text-base font-medium text-[#ededf3]">
+              <p className="font-mono-data mt-1 text-[15px] font-semibold text-[var(--text)]">
                 {data.avgRoadCostPerKm > 0
                   ? `${formatRupiah(data.avgRoadCostPerKm, true)} / km`
                   : 'Belum ada proyek jalan (km)'}
@@ -262,62 +271,64 @@ export function ComparePage() {
       </section>
 
       {/* Recharts Visualizations */}
-      <section className="mt-8 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-[12px] border border-[#e2e3ed]/10 bg-[#1e1e2a] p-6 sm:p-8">
-          <h3 className="text-base font-medium text-[#ededf3]">
+      <section className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="card p-6">
+          <h3 className="text-[16px] font-semibold text-[var(--text)]">
             Alokasi Anggaran per Kategori (Miliar Rp)
           </h3>
-          <p className="mt-1 text-xs text-[#c3c3cc]">
+          <p className="mt-1 text-[12.5px] text-[var(--text-2)]">
             Perbandingan nilai kontrak infrastruktur berdasarkan sektor
           </p>
-          <div className="mt-6 h-72 w-full">
+          <div className="mt-5 h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(226,227,237,0.08)" />
-                <XAxis dataKey="category" stroke="#c3c3cc" fontSize={12} />
-                <YAxis stroke="#c3c3cc" fontSize={12} unit="M" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--divider)" />
+                <XAxis dataKey="category" stroke="var(--text-3)" fontSize={12} />
+                <YAxis stroke="var(--text-3)" fontSize={12} unit="M" />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#171721',
-                    borderColor: 'rgba(226,227,237,0.16)',
-                    borderRadius: '12px',
-                    color: '#ededf3',
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    borderRadius: '8px',
+                    color: 'var(--text)',
                     fontSize: '12px',
+                    boxShadow: 'var(--shadow-pop)',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', color: '#ededf3' }} />
-                <Bar dataKey={metricsA.regionName} fill="#5266eb" radius={[6, 6, 0, 0]} />
-                <Bar dataKey={metricsB.regionName} fill="#22c55e" radius={[6, 6, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: '12px', color: 'var(--text-2)' }} />
+                <Bar dataKey={metricsA.regionName} fill="var(--accent)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey={metricsB.regionName} fill="var(--green)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-[12px] border border-[#e2e3ed]/10 bg-[#1e1e2a] p-6 sm:p-8">
-          <h3 className="text-base font-medium text-[#ededf3]">
+        <div className="card p-6">
+          <h3 className="text-[16px] font-semibold text-[var(--text)]">
             Rata-rata Gap Serapan Dana vs Progres Fisik (%)
           </h3>
-          <p className="mt-1 text-xs text-[#c3c3cc]">
+          <p className="mt-1 text-[12.5px] text-[var(--text-2)]">
             Selisih tinggi antara serapan dana dan progres fisik mengindikasikan risiko efisiensi
           </p>
-          <div className="mt-6 h-72 w-full">
+          <div className="mt-5 h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={progressGapData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(226,227,237,0.08)" />
-                <XAxis dataKey="region" stroke="#c3c3cc" fontSize={12} />
-                <YAxis stroke="#c3c3cc" fontSize={12} domain={[0, 100]} unit="%" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--divider)" />
+                <XAxis dataKey="region" stroke="var(--text-3)" fontSize={12} />
+                <YAxis stroke="var(--text-3)" fontSize={12} domain={[0, 100]} unit="%" />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#171721',
-                    borderColor: 'rgba(226,227,237,0.16)',
-                    borderRadius: '12px',
-                    color: '#ededf3',
+                    backgroundColor: 'var(--surface)',
+                    borderColor: 'var(--border)',
+                    borderRadius: '8px',
+                    color: 'var(--text)',
                     fontSize: '12px',
+                    boxShadow: 'var(--shadow-pop)',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px', color: '#ededf3' }} />
-                <Bar dataKey="Serapan Anggaran (%)" fill="#5266eb" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="Progres Fisik (%)" fill="#eab308" radius={[6, 6, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: '12px', color: 'var(--text-2)' }} />
+                <Bar dataKey="Serapan Anggaran (%)" fill="var(--accent)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Progres Fisik (%)" fill="var(--amber)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -325,39 +336,38 @@ export function ComparePage() {
       </section>
 
       {/* Project Lists per Region */}
-      <section className="mt-8 grid gap-6 md:grid-cols-2">
+      <section className="mt-6 grid gap-6 md:grid-cols-2">
         {[metricsA, metricsB].map((regionData, idx) => (
-          <div
-            key={`${regionData.regionName}-${idx}`}
-            className="rounded-[12px] border border-[#e2e3ed]/10 bg-[#1e1e2a] p-6"
-          >
-            <h3 className="text-base font-medium text-[#ededf3]">
+          <div key={`${regionData.regionName}-${idx}`} className="card p-6">
+            <h3 className="text-[16px] font-semibold text-[var(--text)]">
               Daftar Proyek Kec. {regionData.regionName}
             </h3>
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-2.5">
               {regionData.projects.map((proj) => (
                 <Link
                   key={proj.id}
                   to={`/project/${proj.id}`}
-                  className="flex items-center justify-between gap-3 rounded-[12px] bg-[#171721] p-3.5 transition-colors hover:bg-[#272735]"
+                  className="flex items-center justify-between gap-3 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3.5 transition-colors hover:bg-[var(--surface-2)]"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[#ededf3]">
+                    <p className="truncate text-[13.5px] font-medium text-[var(--text)]">
                       {proj.title}
                     </p>
-                    <p className="font-mono-data mt-1 text-xs text-[#c3c3cc]">
+                    <p className="font-mono-data mt-1 text-[12px] text-[var(--text-2)]">
                       {proj.category} • {formatRupiah(proj.budget_rp, true)} • Fisik{' '}
                       {proj.physical_progress_pct}%
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <StatusBadge status={proj.computed_status} />
-                    <ArrowRight className="h-4 w-4 text-[#c3c3cc]" />
+                    <ArrowRight className="h-4 w-4 text-[var(--text-3)]" />
                   </div>
                 </Link>
               ))}
               {regionData.projects.length === 0 && (
-                <p className="text-xs text-[#c3c3cc]">Belum ada proyek pada wilayah ini.</p>
+                <p className="text-[12.5px] text-[var(--text-3)]">
+                  Belum ada proyek pada wilayah ini.
+                </p>
               )}
             </div>
           </div>

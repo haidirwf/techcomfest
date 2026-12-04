@@ -14,9 +14,9 @@ export function StatusBadge({ status }: { status: ProjectStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-[40px] border px-2.5 py-1 text-xs font-medium tracking-wide ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
+      className={`inline-flex items-center gap-1.5 rounded-[var(--r-xs)] border px-2 py-0.5 text-[11.5px] font-medium ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" />
+      <Icon className="h-3 w-3 shrink-0" />
       <span>{meta.label}</span>
     </span>
   );

@@ -150,34 +150,34 @@ export function getStatusMeta(status: ProjectStatus): {
     case 'completed':
       return {
         label: 'Selesai',
-        color: '#22c55e',
-        bgClass: 'bg-emerald-500/15',
-        textClass: 'text-emerald-400',
-        borderClass: 'border-emerald-500/30',
+        color: 'var(--green)',
+        bgClass: 'bg-[color-mix(in_srgb,var(--green)_12%,transparent)]',
+        textClass: 'text-[var(--green)]',
+        borderClass: 'border-[color-mix(in_srgb,var(--green)_30%,transparent)]',
       };
     case 'on_track':
       return {
         label: 'Sesuai Jadwal',
-        color: '#22c55e',
-        bgClass: 'bg-emerald-500/15',
-        textClass: 'text-emerald-400',
-        borderClass: 'border-emerald-500/30',
+        color: 'var(--green)',
+        bgClass: 'bg-[color-mix(in_srgb,var(--green)_12%,transparent)]',
+        textClass: 'text-[var(--green)]',
+        borderClass: 'border-[color-mix(in_srgb,var(--green)_30%,transparent)]',
       };
     case 'overdue':
       return {
         label: 'Terlambat',
-        color: '#eab308',
-        bgClass: 'bg-amber-500/15',
-        textClass: 'text-amber-400',
-        borderClass: 'border-amber-500/30',
+        color: 'var(--amber)',
+        bgClass: 'bg-[color-mix(in_srgb,var(--amber)_12%,transparent)]',
+        textClass: 'text-[var(--amber)]',
+        borderClass: 'border-[color-mix(in_srgb,var(--amber)_30%,transparent)]',
       };
     case 'anomaly':
       return {
         label: 'Terdeteksi Anomali',
-        color: '#ef4444',
-        bgClass: 'bg-rose-500/15',
-        textClass: 'text-rose-400',
-        borderClass: 'border-rose-500/30',
+        color: 'var(--red)',
+        bgClass: 'bg-[color-mix(in_srgb,var(--red)_12%,transparent)]',
+        textClass: 'text-[var(--red)]',
+        borderClass: 'border-[color-mix(in_srgb,var(--red)_30%,transparent)]',
       };
   }
 }

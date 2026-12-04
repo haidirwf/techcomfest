@@ -5,6 +5,7 @@ import {
   LogOut,
   Plus,
   RotateCcw,
+  ShieldCheck,
   Trash2,
   X,
   XCircle,
@@ -38,7 +39,12 @@ function CoordinatePicker({
     <CircleMarker
       center={[lat, lng]}
       radius={9}
-      pathOptions={{ color: '#ffffff', weight: 2, fillColor: '#5266eb', fillOpacity: 0.9 }}
+      pathOptions={{
+        color: 'var(--text)',
+        weight: 2,
+        fillColor: 'var(--accent)',
+        fillOpacity: 0.9,
+      }}
     />
   );
 }
@@ -150,7 +156,7 @@ export function AdminPage() {
 
   if (authLoading) {
     return (
-      <div className="mx-auto max-w-[1200px] px-4 py-12 text-sm text-[#c3c3cc]">
+      <div className="mx-auto max-w-[1200px] px-4 py-12 text-[13.5px] text-[var(--text-2)] sm:px-6">
         Memeriksa sesi admin...
       </div>
     );
@@ -158,13 +164,15 @@ export function AdminPage() {
 
   if (!session) {
     return (
-      <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[440px] items-center px-4 py-12">
-        <div className="w-full rounded-[12px] border border-[#e2e3ed]/12 bg-[#1e1e2a] p-8">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#272735] text-[#5266eb]">
+      <main className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-[440px] items-center px-4 py-12">
+        <div className="card w-full p-8">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--r)] border border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]">
             <Lock className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 text-2xl font-medium text-[#ededf3]">Masuk Panel Admin</h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#c3c3cc]">
+          <h1 className="mt-4 text-[23px] font-semibold tracking-[-0.015em] text-[var(--text)]">
+            Masuk Panel Admin
+          </h1>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-2)]">
             {isSupabaseConfigured
               ? 'Gunakan akun admin Supabase Auth untuk mengelola data proyek infrastruktur.'
               : 'Mode Demo Lokal aktif: gunakan kredensial demo atau email apa saja (min. 6 karakter sandi).'}
@@ -172,37 +180,38 @@ export function AdminPage() {
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs text-[#c3c3cc]">Email Instansi</label>
+              <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-2)]">
+                Email Instansi
+              </label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2.5 text-sm text-[#ededf3] focus:border-[#5266eb] focus:outline-none"
+                className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs text-[#c3c3cc]">Kata Sandi</label>
+              <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-2)]">
+                Kata Sandi
+              </label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2.5 text-sm text-[#ededf3] focus:border-[#5266eb] focus:outline-none"
+                className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
 
             {authError && (
-              <p className="rounded-[8px] bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
+              <p className="rounded-[var(--r-sm)] border border-[color-mix(in_srgb,var(--red)_30%,transparent)] bg-[color-mix(in_srgb,var(--red)_10%,transparent)] px-3 py-2 text-[12px] text-[var(--red)]">
                 {authError}
               </p>
             )}
 
-            <button
-              type="submit"
-              className="w-full rounded-[32px] bg-[#5266eb] px-6 py-3 text-sm font-normal text-white transition-opacity hover:opacity-90"
-            >
+            <button type="submit" className="btn btn-primary btn-lg w-full">
               Masuk ke Dashboard Admin
             </button>
           </form>
@@ -211,59 +220,106 @@ export function AdminPage() {
     );
   }
 
-  return (
-    <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
-      {/* Admin Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="font-mono-data text-xs text-[#c3c3cc]">
-            Masuk sebagai {session.email}
-          </span>
-          <h1 className="mt-1 text-2xl font-medium text-[#ededf3] sm:text-3xl">
-            Manajemen Proyek & Moderasi Audit
-          </h1>
-        </div>
+  const anomalyCount = projects.filter((p) => p.computed_status === 'anomaly').length;
+  const onTrackCount = projects.filter(
+    (p) => p.computed_status === 'on_track' || p.computed_status === 'completed'
+  ).length;
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {!isSupabaseConfigured && (
-            <button
-              type="button"
-              onClick={() => void resetDemo()}
-              className="inline-flex items-center gap-2 rounded-[40px] border border-[#e2e3ed]/20 px-4 py-2 text-xs text-[#ededf3] hover:bg-[#272735]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset Data Demo</span>
+  return (
+    <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
+      {/* Admin Header */}
+      <section className="card relative overflow-hidden p-6 sm:p-8">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse at top right, var(--accent-soft), transparent 60%)',
+          }}
+        />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--green)]">
+              <ShieldCheck className="h-4 w-4" />
+              <span className="font-mono-data">{session.email}</span>
+            </div>
+            <h1 className="mt-2 text-[23px] font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[28px]">
+              Manajemen Proyek &amp; Moderasi Audit
+            </h1>
+            <p className="mt-1 text-[13.5px] text-[var(--text-2)]">
+              Kelola data kontrak, perbarui progres fisik dan serapan kas, serta pantau laporan
+              warga.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!isSupabaseConfigured && (
+              <button
+                type="button"
+                onClick={() => void resetDemo()}
+                className="btn btn-secondary btn-md"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Reset Data Demo</span>
+              </button>
+            )}
+            <button type="button" onClick={openCreateModal} className="btn btn-primary btn-md">
+              <Plus className="h-4 w-4" />
+              <span>Tambah Proyek</span>
             </button>
-          )}
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-[32px] bg-[#5266eb] px-5 py-2.5 text-sm text-white hover:opacity-90"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Tambah Proyek</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 rounded-[40px] bg-[#272735] px-4 py-2.5 text-xs text-[#c3c3cc] hover:text-[#ededf3]"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Keluar</span>
-          </button>
+            <button type="button" onClick={handleLogout} className="btn btn-ghost btn-md">
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Keluar</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Admin KPI Summary Strip */}
+      <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="card p-4">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+            Total Proyek
+          </span>
+          <p className="font-mono-data mt-1 text-[23px] font-semibold text-[var(--text)]">
+            {projects.length}
+          </p>
+        </div>
+        <div className="card p-4">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+            Normal / Selesai
+          </span>
+          <p className="font-mono-data mt-1 text-[23px] font-semibold text-[var(--green)]">
+            {onTrackCount}
+          </p>
+        </div>
+        <div className="card p-4">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+            Status Anomali
+          </span>
+          <p className="font-mono-data mt-1 text-[23px] font-semibold text-[var(--red)]">
+            {anomalyCount}
+          </p>
+        </div>
+        <div className="card p-4">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+            Laporan Warga
+          </span>
+          <p className="font-mono-data mt-1 text-[23px] font-semibold text-[var(--text)]">
+            {audits.length}
+          </p>
+        </div>
+      </section>
 
       {/* Projects Table */}
-      <section className="mt-8 rounded-[12px] border border-[#e2e3ed]/10 bg-[#1e1e2a] p-6">
-        <h2 className="text-base font-medium text-[#ededf3]">
+      <section className="card mt-6 p-6">
+        <h2 className="text-[16px] font-semibold text-[var(--text)]">
           Daftar Proyek Infrastruktur ({projects.length})
         </h2>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[780px] text-left text-sm">
+          <table className="w-full min-w-[780px] text-left text-[13.5px]">
             <thead>
-              <tr className="border-b border-[#e2e3ed]/12 text-xs uppercase tracking-wider text-[#c3c3cc]">
+              <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                 <th className="pb-3 pr-4">Proyek</th>
                 <th className="pb-3 pr-4">Wilayah</th>
                 <th className="pb-3 pr-4">Anggaran</th>
@@ -272,36 +328,38 @@ export function AdminPage() {
                 <th className="pb-3 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e2e3ed]/8">
+            <tbody className="divide-y divide-[var(--divider)]">
               {projects.map((p) => (
-                <tr key={p.id} className="hover:bg-[#171721]/50">
-                  <td className="py-3.5 pr-4">
+                <tr key={p.id} className="transition-colors hover:bg-[var(--surface-2)]">
+                  <td className="py-3 pr-4">
                     <Link
                       to={`/project/${p.id}`}
-                      className="font-medium text-[#ededf3] hover:text-[#5266eb]"
+                      className="font-medium text-[var(--text)] hover:text-[var(--accent)]"
                     >
                       {p.title}
                     </Link>
-                    <p className="font-mono-data text-xs text-[#c3c3cc]">
+                    <p className="font-mono-data text-[12px] text-[var(--text-3)]">
                       {p.id} • {p.category}
                     </p>
                   </td>
-                  <td className="py-3.5 pr-4 text-xs text-[#c3c3cc]">Kec. {p.region_name}</td>
-                  <td className="font-mono-data py-3.5 pr-4 text-xs text-[#ededf3]">
+                  <td className="py-3 pr-4 text-[12.5px] text-[var(--text-2)]">
+                    Kec. {p.region_name}
+                  </td>
+                  <td className="font-mono-data py-3 pr-4 text-[12.5px] text-[var(--text)]">
                     {formatRupiah(p.budget_rp, true)}
                   </td>
-                  <td className="font-mono-data py-3.5 pr-4 text-xs text-[#ededf3]">
+                  <td className="font-mono-data py-3 pr-4 text-[12.5px] text-[var(--text)]">
                     {p.budget_absorbed_pct}% / {p.physical_progress_pct}%
                   </td>
-                  <td className="py-3.5 pr-4">
+                  <td className="py-3 pr-4">
                     <StatusBadge status={p.computed_status} />
                   </td>
-                  <td className="py-3.5 text-right">
-                    <div className="inline-flex items-center gap-2">
+                  <td className="py-3 text-right">
+                    <div className="inline-flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => openEditModal(p)}
-                        className="rounded-full bg-[#272735] p-2 text-[#ededf3] hover:bg-[#5266eb]"
+                        className="btn btn-secondary btn-sm w-[28px] px-0"
                         title="Edit proyek"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
@@ -309,7 +367,7 @@ export function AdminPage() {
                       <button
                         type="button"
                         onClick={() => void handleDelete(p.id, p.title)}
-                        className="rounded-full bg-[#272735] p-2 text-rose-400 hover:bg-rose-500/20"
+                        className="btn btn-secondary btn-sm w-[28px] px-0 text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)]"
                         title="Hapus proyek"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -324,8 +382,8 @@ export function AdminPage() {
       </section>
 
       {/* Recent Citizen Audits Moderation List */}
-      <section className="mt-8 rounded-[12px] border border-[#e2e3ed]/10 bg-[#1e1e2a] p-6">
-        <h2 className="text-base font-medium text-[#ededf3]">
+      <section className="card mt-6 p-6">
+        <h2 className="text-[16px] font-semibold text-[var(--text)]">
           Laporan Citizen Audit Terbaru ({audits.length})
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -334,23 +392,23 @@ export function AdminPage() {
             return (
               <div
                 key={audit.id}
-                className="flex gap-3.5 rounded-[12px] bg-[#171721] p-4"
+                className="flex gap-3.5 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4"
               >
                 <img
                   src={audit.photo_url}
                   alt="Foto audit"
-                  className="h-20 w-24 shrink-0 rounded-[8px] object-cover"
+                  className="h-20 w-24 shrink-0 rounded-[var(--r-sm)] object-cover"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-medium text-[#ededf3]">
+                    <span className="truncate text-[12.5px] font-semibold text-[var(--text)]">
                       {audit.reporter_name}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-[40px] px-2 py-0.5 text-[11px] ${
+                      className={`inline-flex items-center gap-1 rounded-[var(--r-xs)] border px-2 py-0.5 text-[11px] font-medium ${
                         audit.verdict === 'match'
-                          ? 'bg-emerald-500/15 text-emerald-400'
-                          : 'bg-rose-500/15 text-rose-400'
+                          ? 'border-[color-mix(in_srgb,var(--green)_30%,transparent)] bg-[color-mix(in_srgb,var(--green)_12%,transparent)] text-[var(--green)]'
+                          : 'border-[color-mix(in_srgb,var(--red)_30%,transparent)] bg-[color-mix(in_srgb,var(--red)_12%,transparent)] text-[var(--red)]'
                       }`}
                     >
                       {audit.verdict === 'match' ? (
@@ -363,11 +421,13 @@ export function AdminPage() {
                   </div>
                   <Link
                     to={`/project/${audit.project_id}`}
-                    className="mt-1 block truncate text-xs text-[#5266eb] hover:underline"
+                    className="mt-1 block truncate text-[12px] font-medium text-[var(--accent)] hover:underline"
                   >
                     {proj?.title ?? audit.project_id}
                   </Link>
-                  <p className="mt-1 line-clamp-2 text-xs text-[#c3c3cc]">{audit.comment}</p>
+                  <p className="mt-1 line-clamp-2 text-[12px] text-[var(--text-2)]">
+                    {audit.comment}
+                  </p>
                 </div>
               </div>
             );
@@ -377,16 +437,19 @@ export function AdminPage() {
 
       {/* Add / Edit Project Modal */}
       {modalOpen && (
-        <div className="animate-fade-in fixed inset-0 z-[1100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[12px] border border-[#e2e3ed]/16 bg-[#1e1e2a] p-6 sm:p-8">
+        <div
+          className="animate-fade-in fixed inset-0 z-[1100] flex items-center justify-center p-4 backdrop-blur-sm"
+          style={{ backgroundColor: 'var(--overlay)' }}
+        >
+          <div className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[var(--shadow-pop)] sm:p-8">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-medium text-[#ededf3]">
+              <h2 className="text-[19px] font-semibold text-[var(--text)]">
                 {editingId ? 'Edit Data Proyek' : 'Tambah Proyek Infrastruktur'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-full bg-[#272735] p-1.5 text-[#c3c3cc] hover:text-[#ededf3]"
+                className="btn btn-ghost btn-sm w-[28px] px-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -395,22 +458,26 @@ export function AdminPage() {
             <form onSubmit={handleSave} className="mt-5 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Judul Proyek</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Judul Proyek
+                  </label>
                   <input
                     type="text"
                     required
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Kecamatan</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Kecamatan
+                  </label>
                   <select
                     value={form.region_id}
                     onChange={(e) => setForm({ ...form, region_id: e.target.value })}
-                    className="w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   >
                     {regions.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -421,13 +488,15 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Kategori</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Kategori
+                  </label>
                   <select
                     value={form.category}
                     onChange={(e) =>
                       setForm({ ...form, category: e.target.value as ProjectCategory })
                     }
-                    className="w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   >
                     <option value="Jalan">Jalan</option>
                     <option value="Jembatan">Jembatan</option>
@@ -437,30 +506,36 @@ export function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Kontraktor</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Kontraktor
+                  </label>
                   <input
                     type="text"
                     required
                     value={form.contractor}
                     onChange={(e) => setForm({ ...form, contractor: e.target.value })}
-                    className="w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Nilai Kontrak (Rp)</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Nilai Kontrak (Rp)
+                  </label>
                   <input
                     type="number"
                     required
                     min={0}
                     value={form.budget_rp}
                     onChange={(e) => setForm({ ...form, budget_rp: Number(e.target.value) })}
-                    className="font-mono-data w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Volume</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Volume
+                  </label>
                   <input
                     type="number"
                     step="0.1"
@@ -468,23 +543,25 @@ export function AdminPage() {
                     min={0.1}
                     value={form.volume}
                     onChange={(e) => setForm({ ...form, volume: Number(e.target.value) })}
-                    className="font-mono-data w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Satuan (km, meter, paket)</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Satuan (km, meter, paket)
+                  </label>
                   <input
                     type="text"
                     required
                     value={form.unit}
                     onChange={(e) => setForm({ ...form, unit: e.target.value })}
-                    className="w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
                     Serapan Anggaran ({form.budget_absorbed_pct}%)
                   </label>
                   <input
@@ -495,12 +572,12 @@ export function AdminPage() {
                     onChange={(e) =>
                       setForm({ ...form, budget_absorbed_pct: Number(e.target.value) })
                     }
-                    className="w-full accent-[#5266eb]"
+                    className="w-full accent-[var(--accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
                     Progres Fisik ({form.physical_progress_pct}%)
                   </label>
                   <input
@@ -511,42 +588,46 @@ export function AdminPage() {
                     onChange={(e) =>
                       setForm({ ...form, physical_progress_pct: Number(e.target.value) })
                     }
-                    className="w-full accent-emerald-500"
+                    className="w-full accent-[var(--green)]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Tanggal Mulai</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Tanggal Mulai
+                  </label>
                   <input
                     type="date"
                     required
                     value={form.start_date}
                     onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                    className="font-mono-data w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#c3c3cc]">Target Selesai</label>
+                  <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
+                    Target Selesai
+                  </label>
                   <input
                     type="date"
                     required
                     value={form.end_date}
                     onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                    className="font-mono-data w-full rounded-[32px] border border-[#e2e3ed]/16 bg-[#171721] px-4 py-2 text-sm text-[#ededf3]"
+                    className="font-mono-data h-[36px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Interactive Coordinate Picker Map */}
               <div>
-                <div className="mb-1.5 flex items-center justify-between text-xs text-[#c3c3cc]">
+                <div className="mb-1.5 flex items-center justify-between text-[12px] text-[var(--text-2)]">
                   <span>Klik peta untuk menentukan titik koordinat lokasi proyek</span>
-                  <span className="font-mono-data text-[#ededf3]">
+                  <span className="font-mono-data font-medium text-[var(--text)]">
                     {form.lat}, {form.lng}
                   </span>
                 </div>
-                <div className="h-44 overflow-hidden rounded-[12px] border border-[#e2e3ed]/14">
+                <div className="h-44 overflow-hidden rounded-[var(--r)] border border-[var(--border)]">
                   <MapContainer
                     center={[form.lat, form.lng]}
                     zoom={12}
@@ -565,18 +646,18 @@ export function AdminPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-[40px] border border-[#e2e3ed]/20 px-5 py-2.5 text-sm text-[#ededf3] hover:bg-[#272735]"
+                  className="btn btn-secondary btn-md"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-[32px] bg-[#5266eb] px-6 py-2.5 text-sm text-white hover:opacity-90 disabled:opacity-50"
+                  className="btn btn-primary btn-md"
                 >
                   {saving ? 'Menyimpan...' : 'Simpan Proyek'}
                 </button>

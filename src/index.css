@@ -1,73 +1,356 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-@theme {
-  /* Colors from DESIGN.md */
-  --color-onyx-canvas: #171721;
-  --color-graphite-card: #1e1e2a;
-  --color-obsidian-button: #272735;
-  --color-slate-border: #70707d;
-  --color-mist-border: #e2e3ed;
-  --color-ash-text: #c3c3cc;
-  --color-ivory-text: #ededf3;
-  --color-cobalt: #5266eb;
-  --color-pure-white: #ffffff;
+:root,
+[data-theme="light"] {
+  color-scheme: light;
 
-  /* Semantic Status Colors (calibrated for dark Onyx/Graphite) */
-  --color-status-normal: #22c55e;
-  --color-status-overdue: #eab308;
-  --color-status-anomaly: #ef4444;
+  /* Surfaces & Backgrounds */
+  --bg: #fbfaf8;
+  --bg-side: #f4f3f0;
+  --surface: #ffffff;
+  --surface-2: #f6f5f2;
+  --surface-3: #eeede9;
+  --sunken: #f7f6f3;
+  --overlay: rgba(24, 22, 19, 0.28);
 
+  /* Borders & Dividers */
+  --border: #e9e7e2;
+  --border-strong: #dad7d0;
+  --divider: #f0eeea;
+
+  /* Text Hierarchy */
+  --text: #1d1c1a;
+  --text-2: #57544e;
+  --text-3: #6b6760;
+  --text-4: #8c8880;
+  --text-inv: #ffffff;
+
+  /* Accent System */
+  --acc-l: #4b5bd6;
+  --acc-d: #8e9af3;
+  --accent: var(--acc-l);
+  --on-accent: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
+
+  /* Semantic & Status Colors */
+  --green: #25754b;
+  --amber: #8f5e0e;
+  --red: #b23c30;
+  --blue: #3570c4;
+  --violet: #7652c2;
+  --teal: #1e8580;
+  --rose: #bc4270;
+  --orange: #c0612b;
+  --gray: #8a867e;
+
+  --st-backlog: #a29e96;
+  --st-todo: #7c7870;
+  --st-progress: #c88a14;
+  --st-review: #7652c2;
+  --st-done: #2e8456;
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 1px 2px rgba(28, 25, 20, 0.05);
+  --shadow-card: 0 1px 2px rgba(28, 25, 20, 0.04), 0 0 0 1px var(--border);
+  --shadow-pop: 0 8px 24px rgba(28, 25, 20, 0.1), 0 0 0 1px var(--border);
+  --shadow-drag: 0 14px 32px rgba(28, 25, 20, 0.14), 0 0 0 1px var(--border-strong);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces & Backgrounds */
+  --bg: #1a1a19;
+  --bg-side: #151514;
+  --surface: #1d1d1c;
+  --surface-2: #252524;
+  --surface-3: #2d2d2b;
+  --sunken: #181817;
+  --overlay: rgba(0, 0, 0, 0.55);
+
+  /* Borders & Dividers */
+  --border: #2c2b29;
+  --border-strong: #3a3936;
+  --divider: #252523;
+
+  /* Text Hierarchy */
+  --text: #eceae5;
+  --text-2: #b5b2ab;
+  --text-3: #9a968f;
+  --text-4: #6f6c66;
+  --text-inv: #151514;
+
+  /* Accent System */
+  --accent: var(--acc-d);
+  --on-accent: #12131c;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
+
+  /* Semantic & Status Colors */
+  --green: #5cba86;
+  --amber: #d8a443;
+  --red: #e57d70;
+  --blue: #72a5ea;
+  --violet: #a98deb;
+  --teal: #58c0b6;
+  --rose: #e68aab;
+  --orange: #e3925f;
+  --gray: #8f8b84;
+
+  --st-backlog: #6f6c66;
+  --st-todo: #a6a39c;
+  --st-progress: #d8a443;
+  --st-review: #a98deb;
+  --st-done: #5cba86;
+
+  /* Elevation & Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--border);
+  --shadow-pop: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--border);
+  --shadow-drag: 0 16px 36px rgba(0, 0, 0, 0.52), 0 0 0 1px var(--border-strong);
+}
+
+/* Swappable Accent Variants */
+[data-accent="blue"] {
+  --acc-l: #2f6cd4;
+  --acc-d: #74a7f0;
+}
+[data-accent="violet"] {
+  --acc-l: #7348cc;
+  --acc-d: #ae93f0;
+}
+[data-accent="teal"] {
+  --acc-l: #1a7f7a;
+  --acc-d: #5cc4ba;
+}
+[data-accent="rose"] {
+  --acc-l: #b93d68;
+  --acc-d: #ec8dae;
+}
+[data-accent="graphite"] {
+  --acc-l: #34332f;
+  --acc-d: #d9d6cf;
+}
+[data-theme="dark"][data-accent="graphite"] {
+  --on-accent: #151514;
+}
+
+:root {
   /* Typography */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font: 'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type Scale */
+  --fs-2xl: 23px;
+  --fs-xl: 19px;
+  --fs-lg: 16px;
+  --fs-md: 14.5px;
+  --fs: 13.5px;
+  --fs-sm: 12.5px;
+  --fs-xs: 12px;
+  --fs-2xs: 11px;
+
+  /* Spacing Scale (4pt Base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
 
   /* Border Radius */
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-3xl: 32px;
-  --radius-3xl-2: 40px;
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 10px;
+  --r-full: 999px;
+
+  /* Layout & Density */
+  --side-w: 252px;
+  --topbar-h: 46px;
+  --gutter: 24px;
+  --side-row: 30px;
+  --row-h: 40px;
+  --card-pad: 10px;
+
+  /* Button Heights */
+  --h-xs: 22px;
+  --h-sm: 26px;
+  --h-md: 30px;
+  --h-lg: 36px;
+
+  /* Motion & Transitions */
+  --dur: 140ms;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
   html,
   body {
-    background-color: #171721;
-    color: #ededf3;
-    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: var(--fs);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
   }
 
-  h1, h2, h3, h4 {
-    font-weight: 480;
-    letter-spacing: 0.01em;
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--text);
   }
 }
 
 .font-mono-data {
-  font-family: var(--font-mono);
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Leaflet dark theme overrides for Onyx/Graphite integration */
-.leaflet-container {
-  background: #171721;
-  font-family: var(--font-sans);
+/* Core Surface & Button Primitives */
+.card {
+  background-color: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-card);
 }
 
-.leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(75%);
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--h-md);
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-xs {
+  height: var(--h-xs);
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+
+.btn-sm {
+  height: var(--h-sm);
+  padding: 0 10px;
+  font-size: var(--fs-xs);
+}
+
+.btn-lg {
+  height: var(--h-lg);
+  padding: 0 16px;
+  font-size: var(--fs);
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid transparent;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--surface-2);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--text-2);
+  border: 1px solid transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+/* Leaflet Integration (Light & Dark aware) */
+.leaflet-container {
+  background: var(--sunken);
+  font-family: var(--font);
+}
+
+.leaflet-container a {
+  color: inherit;
+}
+
+[data-theme="light"] .leaflet-tile-pane {
+  filter: saturate(0.78) contrast(0.96) brightness(1.02);
+}
+
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(70%);
+}
+
+.leaflet-tooltip {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r) !important;
+  box-shadow: var(--shadow-pop) !important;
+  padding: 6px 10px !important;
+}
+
+.leaflet-tooltip-top::before {
+  border-top-color: var(--surface) !important;
+}
+
+.leaflet-tooltip-bottom::before {
+  border-bottom-color: var(--surface) !important;
+}
+
+.leaflet-tooltip-left::before {
+  border-left-color: var(--surface) !important;
+}
+
+.leaflet-tooltip-right::before {
+  border-right-color: var(--surface) !important;
 }
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #1e1e2a;
-  color: #ededf3;
-  border: 1px solid rgba(226, 227, 237, 0.14);
-  border-radius: 12px;
-  box-shadow: none;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop);
 }
 
 .leaflet-popup-content {
@@ -76,39 +359,39 @@
 }
 
 .leaflet-popup-close-button {
-  color: #c3c3cc !important;
+  color: var(--text-3) !important;
   top: 10px !important;
   right: 10px !important;
   font-size: 18px !important;
   width: 24px !important;
   height: 24px !important;
   line-height: 24px !important;
-  border-radius: 9999px;
+  border-radius: var(--r-full);
 }
 
 .leaflet-popup-close-button:hover {
-  color: #ededf3 !important;
-  background: #272735;
+  color: var(--text) !important;
+  background: var(--surface-2);
 }
 
 .leaflet-control-zoom a {
-  background-color: #1e1e2a !important;
-  color: #ededf3 !important;
-  border-color: rgba(226, 227, 237, 0.14) !important;
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background-color: #272735 !important;
+  background-color: var(--surface-2) !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(23, 23, 33, 0.78) !important;
-  color: #c3c3cc !important;
+  background: color-mix(in srgb, var(--surface) 85%, transparent) !important;
+  color: var(--text-3) !important;
   font-size: 10px !important;
 }
 
 .leaflet-control-attribution a {
-  color: #ededf3 !important;
+  color: var(--text-2) !important;
 }
 
 /* Custom subtle scrollbars */
@@ -118,23 +401,23 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #171721;
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #272735;
-  border-radius: 9999px;
+  background: var(--border-strong);
+  border-radius: var(--r-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #70707d;
+  background: var(--text-4);
 }
 
 /* Motion & Micro-interactions */
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -145,7 +428,7 @@
 @keyframes drawerInRight {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(20px);
   }
   to {
     opacity: 1;
@@ -156,7 +439,7 @@
 @keyframes drawerInBottom {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -167,7 +450,7 @@
 @keyframes modalIn {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(8px);
+    transform: scale(0.97) translateY(6px);
   }
   to {
     opacity: 1;
@@ -185,25 +468,25 @@
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp var(--dur) var(--ease) both;
 }
 
 .animate-drawer-in {
-  animation: drawerInBottom 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: drawerInBottom 240ms var(--ease-drawer) both;
 }
 
 @media (min-width: 768px) {
   .animate-drawer-in {
-    animation: drawerInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: drawerInRight 240ms var(--ease-drawer) both;
   }
 }
 
 .animate-modal-in {
-  animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalIn 180ms var(--ease) both;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s ease-out both;
+  animation: fadeIn var(--dur) var(--ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

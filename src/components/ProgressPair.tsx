@@ -21,33 +21,33 @@ export function ProgressPair({
   return (
     <div className="space-y-2.5">
       <div>
-        <div className="mb-1 flex items-center justify-between text-xs">
-          <span className="text-[#c3c3cc]">Serapan Anggaran</span>
-          <span className="font-mono-data font-medium text-[#ededf3]">{budgetPct}%</span>
+        <div className="mb-1 flex items-center justify-between text-[12px]">
+          <span className="text-[var(--text-2)]">Serapan Anggaran</span>
+          <span className="font-mono-data font-medium text-[var(--text)]">{budgetPct}%</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[#272735]">
+        <div className="h-1.5 w-full overflow-hidden rounded-[var(--r-full)] bg-[var(--surface-3)]">
           <div
-            className="h-full rounded-full bg-[#5266eb] transition-all duration-700 ease-out"
+            className="h-full rounded-[var(--r-full)] bg-[var(--accent)] transition-all duration-700 ease-out"
             style={{ width: `${targetBudget}%` }}
           />
         </div>
       </div>
 
       <div>
-        <div className="mb-1 flex items-center justify-between text-xs">
-          <span className="text-[#c3c3cc]">Progres Fisik Lapangan</span>
+        <div className="mb-1 flex items-center justify-between text-[12px]">
+          <span className="text-[var(--text-2)]">Progres Fisik Lapangan</span>
           <span
             className={`font-mono-data font-medium ${
-              hasGapAnomaly ? 'text-rose-400' : 'text-emerald-400'
+              hasGapAnomaly ? 'text-[var(--red)]' : 'text-[var(--green)]'
             }`}
           >
             {physicalPct}%
           </span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[#272735]">
+        <div className="h-1.5 w-full overflow-hidden rounded-[var(--r-full)] bg-[var(--surface-3)]">
           <div
-            className={`h-full rounded-full transition-all duration-700 ease-out ${
-              hasGapAnomaly ? 'bg-rose-500' : 'bg-emerald-500'
+            className={`h-full rounded-[var(--r-full)] transition-all duration-700 ease-out ${
+              hasGapAnomaly ? 'bg-[var(--red)]' : 'bg-[var(--green)]'
             }`}
             style={{ width: `${targetPhysical}%` }}
           />
@@ -55,7 +55,7 @@ export function ProgressPair({
       </div>
 
       {hasGapAnomaly && (
-        <p className="text-[11px] text-rose-400">
+        <p className="text-[11px] text-[var(--red)]">
           Selisih serapan terhadap fisik: <span className="font-mono-data">{gap}%</span> (melewati ambang 20%)
         </p>
       )}
