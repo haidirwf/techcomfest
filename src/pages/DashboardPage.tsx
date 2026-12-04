@@ -112,80 +112,89 @@ export function DashboardPage() {
 
   return (
     <div className="flex h-[calc(100vh-3rem)] w-full flex-col overflow-hidden bg-[var(--bg)]">
-      {/* Row 1: Compact Header, Inline KPIs & View Switcher */}
-      <div className="shrink-0 border-b border-[var(--divider)] bg-[var(--surface)] px-4 py-2.5 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-            <h1 className="text-[14.5px] font-semibold tracking-[-0.01em] text-[var(--text)]">
+      {/* Row 1: Page Title, KPI Stat Group & View Switcher */}
+      <div className="shrink-0 border-b border-[var(--divider)] bg-[var(--surface)] px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-[19px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)]">
               Peta Infrastruktur
             </h1>
+            <p className="mt-0.5 text-[12px] text-[var(--text-3)]">
+              Sebaran proyek &amp; pemantauan realisasi anggaran Kota Semarang
+            </p>
+          </div>
 
-            <span className="hidden h-3.5 w-px bg-[var(--border)] sm:inline-block" />
-
-            <div className="flex flex-wrap items-center gap-3 text-[12px] sm:gap-4">
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-mono-data font-semibold text-[var(--text)]">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div className="flex items-center gap-4 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] px-3.5 py-1.5 sm:gap-5">
+              <div>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  Proyek
+                </span>
+                <span className="font-mono-data text-[14.5px] font-semibold text-[var(--text)]">
                   <AnimatedNumber value={kpi.totalProjects} />
                 </span>
-                <span className="text-[var(--text-3)]">proyek</span>
               </div>
 
-              <span className="h-3 w-px bg-[var(--divider)]" />
+              <span className="h-6 w-px bg-[var(--border)]" />
 
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-mono-data font-semibold text-[var(--text)]">
+              <div>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  Terserap
+                </span>
+                <span className="font-mono-data text-[14.5px] font-semibold text-[var(--text)]">
                   <AnimatedNumber
                     value={kpi.totalAbsorbedRp}
                     formatter={(v) => formatRupiah(v, true)}
                   />
                 </span>
-                <span className="text-[var(--text-3)]">terserap</span>
               </div>
 
-              <span className="h-3 w-px bg-[var(--divider)]" />
+              <span className="h-6 w-px bg-[var(--border)]" />
 
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-mono-data font-semibold text-[var(--red)]">
+              <div>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  Anomali
+                </span>
+                <span className="font-mono-data text-[14.5px] font-semibold text-[var(--red)]">
                   <AnimatedNumber value={kpi.anomalyCount} />
                 </span>
-                <span className="text-[var(--text-3)]">anomali</span>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2">
-            {hasActiveFilter && (
-              <button type="button" onClick={resetFilters} className="btn btn-ghost btn-sm">
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset</span>
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {hasActiveFilter && (
+                <button type="button" onClick={resetFilters} className="btn btn-ghost btn-sm">
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset</span>
+                </button>
+              )}
 
-            <div className="inline-flex h-[30px] items-center rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] p-0.5">
-              <button
-                type="button"
-                onClick={() => setViewMode('map')}
-                className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
-                  viewMode === 'map'
-                    ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-3)] hover:text-[var(--text)]'
-                }`}
-              >
-                <MapIcon className="h-3.5 w-3.5" />
-                <span>Peta</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
-                  viewMode === 'list'
-                    ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-3)] hover:text-[var(--text)]'
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                <span>Daftar</span>
-              </button>
+              <div className="inline-flex h-[30px] items-center rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('map')}
+                  className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
+                    viewMode === 'map'
+                      ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-3)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <MapIcon className="h-3.5 w-3.5" />
+                  <span>Peta</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-3)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  <span>Daftar</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
