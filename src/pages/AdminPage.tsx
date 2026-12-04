@@ -5,12 +5,13 @@ import {
   LogOut,
   Plus,
   RotateCcw,
+  Search,
   ShieldCheck,
   Trash2,
   X,
   XCircle,
 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { CircleMarker, MapContainer, TileLayer, useMapEvents } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
@@ -82,6 +83,20 @@ export function AdminPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<Omit<Project, 'id'>>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [tableSearch, setTableSearch] = useState('');
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+
+  const filteredProjects = useMemo(() => {
+    const q = tableSearch.trim().toLowerCase();
+    if (!q) return projects;
+    return projects.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        p.region_name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q)
+    );
+  }, [projects, tableSearch]);
 
   useEffect(() => {
     getAdminSession()
@@ -312,9 +327,21 @@ export function AdminPage() {
 
       {/* Projects Table */}
       <section className="card mt-6 p-6">
-        <h2 className="text-[16px] font-semibold text-[var(--text)]">
-          Daftar Proyek Infrastruktur ({projects.length})
-        </h2>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-[16px] font-semibold text-[var(--text)]">
+            Daftar Proyek Infrastruktur ({filteredProjects.length})
+          </h2>
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
+            <input
+              type="text"
+              value={tableSearch}
+              onChange={(e) => setTableSearch(e.target.value)}
+              placeholder="Filter ID, judul, kecamatan..."
+              className="h-[30px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] pl-8 pr-3 text-[12.5px] text-[var(--text)] placeholder-[var(--text-4)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+        </div>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-[13.5px]">
@@ -329,7 +356,7 @@ export function AdminPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--divider)]">
-              {projects.map((p) => (
+              {filteredProjects.map((p) => (
                 <tr key={p.id} className="transition-colors hover:bg-[var(--surface-2)]">
                   <td className="py-3 pr-4">
                     <Link
@@ -394,11 +421,24 @@ export function AdminPage() {
                 key={audit.id}
                 className="flex gap-3.5 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4"
               >
-                <img
-                  src={audit.photo_url}
-                  alt="Foto audit"
-                  className="h-20 w-24 shrink-0 rounded-[var(--r-sm)] object-cover"
-                />
+                {audit.photo_url ? (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxUrl(audit.photo_url)}
+                    className="group relative h-20 w-24 shrink-0 overflow-hidden rounded-[var(--r-sm)]"
+                    title="Klik untuk memperbesar foto"
+                  >
+                    <img
+                      src={audit.photo_url}
+                      alt="Foto audit"
+                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                    />
+                  </button>
+                ) : (
+                  <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-[var(--r-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] text-[11px] text-[var(--text-3)]">
+                    Tanpa foto
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[12.5px] font-semibold text-[var(--text)]">
@@ -663,6 +703,33 @@ export function AdminPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {lightboxUrl && (
+        <div
+          className="animate-fade-in fixed inset-0 z-[1200] flex items-center justify-center p-4 backdrop-blur-sm"
+          style={{ backgroundColor: 'var(--overlay)' }}
+          onClick={() => setLightboxUrl(null)}
+        >
+          <div
+            className="animate-modal-in relative max-h-[88vh] max-w-3xl overflow-hidden rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] p-2 shadow-[var(--shadow-pop)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxUrl(null)}
+              aria-label="Tutup foto"
+              className="btn btn-secondary btn-sm absolute right-3 top-3 z-10 w-[28px] px-0"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <img
+              src={lightboxUrl}
+              alt="Bukti foto Citizen Audit"
+              className="max-h-[82vh] w-auto rounded-[var(--r)] object-contain"
+            />
           </div>
         </div>
       )}

@@ -38,6 +38,7 @@ export function ProjectDetailPage() {
   const [verdict, setVerdict] = useState<AuditVerdict>('match');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>('');
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [submitStage, setSubmitStage] = useState<'uploading' | 'saving' | null>(null);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
@@ -535,11 +536,18 @@ export function ProjectDetailPage() {
                 className="flex flex-col gap-4 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4 sm:flex-row"
               >
                 {audit.photo_url ? (
-                  <img
-                    src={audit.photo_url}
-                    alt={`Bukti audit oleh ${audit.reporter_name}`}
-                    className="h-28 w-full shrink-0 rounded-[var(--r-sm)] object-cover sm:w-36"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxUrl(audit.photo_url)}
+                    className="group relative h-28 w-full shrink-0 overflow-hidden rounded-[var(--r-sm)] sm:w-36"
+                    title="Klik untuk memperbesar foto"
+                  >
+                    <img
+                      src={audit.photo_url}
+                      alt={`Bukti audit oleh ${audit.reporter_name}`}
+                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                    />
+                  </button>
                 ) : (
                   <div className="flex h-28 w-full shrink-0 flex-col items-center justify-center gap-1 rounded-[var(--r-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] text-[11px] text-[var(--text-3)] sm:w-36">
                     <Camera className="h-4 w-4" />
@@ -590,6 +598,33 @@ export function ProjectDetailPage() {
           </div>
         </div>
       </section>
+
+      {lightboxUrl && (
+        <div
+          className="animate-fade-in fixed inset-0 z-[1200] flex items-center justify-center p-4 backdrop-blur-sm"
+          style={{ backgroundColor: 'var(--overlay)' }}
+          onClick={() => setLightboxUrl(null)}
+        >
+          <div
+            className="animate-modal-in relative max-h-[88vh] max-w-3xl overflow-hidden rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] p-2 shadow-[var(--shadow-pop)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxUrl(null)}
+              aria-label="Tutup foto"
+              className="btn btn-secondary btn-sm absolute right-3 top-3 z-10 w-[28px] px-0"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <img
+              src={lightboxUrl}
+              alt="Bukti foto Citizen Audit"
+              className="max-h-[82vh] w-auto rounded-[var(--r)] object-contain"
+            />
+          </div>
+        </div>
+      )}
     </main>
   );
 }

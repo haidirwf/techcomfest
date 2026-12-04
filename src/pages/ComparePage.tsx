@@ -1,6 +1,6 @@
 import { ArrowRight, GitCompare } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bar,
   BarChart,
@@ -74,8 +74,25 @@ function computeRegionMetrics(
 
 export function ComparePage() {
   const { regions, projects, loading } = useData();
-  const [regionAId, setRegionAId] = useState<string>('reg-tembalang');
-  const [regionBId, setRegionBId] = useState<string>('reg-pedurungan');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const regionAId = searchParams.get('a') ?? 'reg-tembalang';
+  const regionBId = searchParams.get('b') ?? 'reg-pedurungan';
+
+  const setRegionAId = (id: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('a', id);
+      return next;
+    }, { replace: true });
+  };
+
+  const setRegionBId = (id: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('b', id);
+      return next;
+    }, { replace: true });
+  };
 
   const effectiveA = regions.some((r) => r.id === regionAId)
     ? regionAId
