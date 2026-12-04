@@ -1,13 +1,27 @@
-import { ArrowRight, Filter, List, Map as MapIcon, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip } from 'react-leaflet';
+import { ArrowRight, List, Map as MapIcon, RotateCcw, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { ProjectPopupCard } from '../components/MapDrawer';
 import { StatusBadge } from '../components/StatusBadge';
 import { useData } from '../context/DataContext';
 import { formatRupiah, getStatusMeta } from '../lib/anomaly';
-import type { ProjectCategory, ProjectStatus } from '../types';
+import type { EnrichedProject, ProjectCategory, ProjectStatus } from '../types';
+
+function MapFocusController({ selected }: { selected: EnrichedProject | undefined }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (selected) {
+      map.flyTo([selected.lat, selected.lng], Math.max(map.getZoom(), 14), {
+        duration: 0.45,
+      });
+    }
+  }, [selected, map]);
+
+  return null;
+}
 
 export function DashboardPage() {
   const { projects, regions, loading } = useData();
@@ -23,6 +37,21 @@ export function DashboardPage() {
     const set = new Set(projects.map((p) => p.fiscal_year));
     return Array.from(set).sort((a, b) => b - a);
   }, [projects]);
+
+  const hasActiveFilter =
+    searchQuery.trim() !== '' ||
+    regionFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    statusFilter !== 'all' ||
+    yearFilter !== 'all';
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setRegionFilter('all');
+    setCategoryFilter('all');
+    setStatusFilter('all');
+    setYearFilter('all');
+  };
 
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
@@ -51,6 +80,11 @@ export function DashboardPage() {
     });
   }, [projects, regionFilter, categoryFilter, statusFilter, yearFilter, searchQuery]);
 
+  const selectedProject = useMemo(
+    () => filteredProjects.find((p) => p.id === selectedId),
+    [filteredProjects, selectedId]
+  );
+
   const kpi = useMemo(() => {
     const totalProjects = filteredProjects.length;
     const totalAbsorbedRp = filteredProjects.reduce(
@@ -62,56 +96,89 @@ export function DashboardPage() {
   }, [filteredProjects]);
 
   return (
-    <div className="relative h-[calc(100vh-3rem)] w-full overflow-hidden bg-[var(--bg)]">
-      {/* Top Floating KPI & Filter Bar */}
-      <div className="pointer-events-none absolute inset-x-0 top-3 z-[800] mx-auto max-w-[1440px] px-4 sm:px-6">
-        <div className="animate-fade-in-up pointer-events-auto flex flex-col gap-3 rounded-[var(--r)] border border-[var(--border)] bg-[var(--surface)]/95 p-3.5 shadow-[var(--shadow-pop)] backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
-          {/* KPI Summary */}
-          <div className="grid grid-cols-3 gap-3 lg:flex lg:items-center lg:gap-6">
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Proyek Aktif
-              </span>
-              <p className="font-mono-data text-[19px] font-semibold text-[var(--text)]">
-                <AnimatedNumber value={kpi.totalProjects} />
-              </p>
+    <div className="flex h-[calc(100vh-3rem)] w-full flex-col overflow-hidden bg-[var(--bg)]">
+      {/* Structured Top Toolbar (No Floating Overlap) */}
+      <div className="shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  Proyek
+                </span>
+                <p className="font-mono-data text-[16px] font-semibold text-[var(--text)]">
+                  <AnimatedNumber value={kpi.totalProjects} />
+                </p>
+              </div>
+              <div className="border-l border-[var(--divider)] pl-4 sm:pl-6">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  Dana Terserap
+                </span>
+                <p className="font-mono-data text-[16px] font-semibold text-[var(--text)]">
+                  <AnimatedNumber
+                    value={kpi.totalAbsorbedRp}
+                    formatter={(v) => formatRupiah(v, true)}
+                  />
+                </p>
+              </div>
+              <div className="border-l border-[var(--divider)] pl-4 sm:pl-6">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                  Anomali
+                </span>
+                <p className="font-mono-data text-[16px] font-semibold text-[var(--red)]">
+                  <AnimatedNumber value={kpi.anomalyCount} />
+                </p>
+              </div>
             </div>
-            <div className="border-l border-[var(--divider)] pl-3 lg:pl-6">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Anggaran Terserap
-              </span>
-              <p className="font-mono-data text-[19px] font-semibold text-[var(--text)]">
-                <AnimatedNumber
-                  value={kpi.totalAbsorbedRp}
-                  formatter={(v) => formatRupiah(v, true)}
-                />
-              </p>
-            </div>
-            <div className="border-l border-[var(--divider)] pl-3 lg:pl-6">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Status Anomali
-              </span>
-              <p className="font-mono-data text-[19px] font-semibold text-[var(--red)]">
-                <AnimatedNumber value={kpi.anomalyCount} />
-              </p>
+
+            <div className="flex items-center gap-2">
+              {hasActiveFilter && (
+                <button type="button" onClick={resetFilters} className="btn btn-ghost btn-sm">
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset</span>
+                </button>
+              )}
+
+              <div className="inline-flex rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('map')}
+                  className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
+                    viewMode === 'map'
+                      ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-3)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <MapIcon className="h-3.5 w-3.5" />
+                  <span>Peta</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-3)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  <span>Daftar</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Filter & Search Controls */}
+          {/* Filter Bar */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:w-52 sm:flex-none">
+            <div className="relative min-w-[200px] flex-1 sm:max-w-[260px]">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-3)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari proyek / kontraktor..."
+                placeholder="Cari proyek, ID, kontraktor..."
                 className="h-[30px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] pl-8 pr-3 text-[12.5px] text-[var(--text)] placeholder-[var(--text-4)] focus:border-[var(--accent)] focus:outline-none"
               />
-            </div>
-
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-3)]">
-              <Filter className="hidden h-3.5 w-3.5 sm:inline" />
             </div>
 
             <select
@@ -148,9 +215,9 @@ export function DashboardPage() {
               className="h-[30px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] px-2.5 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
             >
               <option value="all">Semua Status</option>
-              <option value="on_track">Hijau — Normal / Selesai</option>
-              <option value="overdue">Kuning — Terlambat</option>
-              <option value="anomaly">Merah — Anomali</option>
+              <option value="on_track">Sesuai Jadwal / Selesai</option>
+              <option value="overdue">Terlambat</option>
+              <option value="anomaly">Terdeteksi Anomali</option>
             </select>
 
             <select
@@ -166,67 +233,17 @@ export function DashboardPage() {
                 </option>
               ))}
             </select>
-
-            <div className="inline-flex rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] p-0.5">
-              <button
-                type="button"
-                onClick={() => setViewMode('map')}
-                className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
-                  viewMode === 'map'
-                    ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-3)] hover:text-[var(--text)]'
-                }`}
-              >
-                <MapIcon className="h-3.5 w-3.5" />
-                <span>Peta</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className={`inline-flex h-[24px] items-center gap-1.5 rounded-[var(--r-xs)] px-2.5 text-[12px] font-medium transition-colors ${
-                  viewMode === 'list'
-                    ? 'bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-3)] hover:text-[var(--text)]'
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                <span>Daftar</span>
-              </button>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Map Legend */}
-      {viewMode === 'map' && (
-        <div className="pointer-events-auto absolute bottom-4 left-4 z-[800] hidden rounded-[var(--r)] border border-[var(--border)] bg-[var(--surface)]/95 px-4 py-3 shadow-[var(--shadow-pop)] backdrop-blur-md sm:block">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-            Legenda Status Proyek
-          </p>
-          <div className="flex flex-col gap-1.5 text-[12.5px] text-[var(--text)]">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-[var(--r-full)] bg-[var(--green)]" />
-              <span>Berjalan Sesuai Jadwal / Selesai</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-[var(--r-full)] bg-[var(--amber)]" />
-              <span>Terlambat (Overdue)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-[var(--r-full)] bg-[var(--red)]" />
-              <span>Terdeteksi Anomali (Perlu Audit)</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Full-Screen Leaflet Map or List View */}
+      {/* Main Workspace */}
       {loading ? (
-        <div className="flex h-full w-full items-center justify-center text-[13.5px] text-[var(--text-2)]">
+        <div className="flex flex-1 items-center justify-center text-[13.5px] text-[var(--text-2)]">
           Memuat data spasial Kota Semarang...
         </div>
       ) : viewMode === 'list' ? (
-        <div className="h-full overflow-y-auto px-4 pb-8 pt-36 sm:px-6 lg:pt-24">
+        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
           <div className="mx-auto max-w-[1440px]">
             <div className="card overflow-hidden">
               <div className="overflow-x-auto">
@@ -277,7 +294,10 @@ export function DashboardPage() {
                     ))}
                     {filteredProjects.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="px-4 py-10 text-center text-[13px] text-[var(--text-3)]">
+                        <td
+                          colSpan={6}
+                          className="px-4 py-10 text-center text-[13px] text-[var(--text-3)]"
+                        >
                           Tidak ada proyek yang sesuai dengan filter.
                         </td>
                       </tr>
@@ -289,57 +309,158 @@ export function DashboardPage() {
           </div>
         </div>
       ) : (
-        <MapContainer
-          center={[-7.028, 110.425]}
-          zoom={12}
-          zoomControl={false}
-          className="h-full w-full"
-        >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          {filteredProjects.map((project) => {
-            const meta = getStatusMeta(project.computed_status);
-            const isSelected = project.id === selectedId;
-            return (
-              <CircleMarker
-                key={project.id}
-                center={[project.lat, project.lng]}
-                radius={isSelected ? 12 : project.computed_status === 'anomaly' ? 10 : 8}
-                pathOptions={{
-                  color: isSelected ? 'var(--text)' : meta.color,
-                  weight: isSelected ? 2.5 : 1.5,
-                  fillColor: meta.color,
-                  fillOpacity: 0.85,
-                }}
-                eventHandlers={{
-                  click: () => setSelectedId(project.id),
-                }}
-              >
-                <Tooltip direction="top" offset={[0, -8]} opacity={1}>
-                  <div className="min-w-[180px] space-y-1 p-1 text-[12.5px]">
-                    <div className="font-medium text-[var(--text)]">{project.title}</div>
-                    <div className="font-mono-data text-[11px] text-[var(--text-2)]">
-                      {formatRupiah(project.budget_rp, true)} • Fisik {project.physical_progress_pct}%
+        <div className="flex min-h-0 flex-1">
+          {/* Left Project Sidebar */}
+          <aside className="hidden w-[340px] shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-side)] lg:flex xl:w-[370px]">
+            <div className="flex items-center justify-between border-b border-[var(--divider)] px-4 py-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+                Daftar Proyek ({filteredProjects.length})
+              </span>
+              {selectedProject && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(null)}
+                  className="text-[11.5px] font-medium text-[var(--accent)] hover:underline"
+                >
+                  Hapus pilihan
+                </button>
+              )}
+            </div>
+
+            <div className="flex-1 space-y-2 overflow-y-auto p-3">
+              {filteredProjects.map((project) => {
+                const isSelected = project.id === selectedId;
+                return (
+                  <div
+                    key={project.id}
+                    onClick={() => setSelectedId(project.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedId(project.id);
+                      }
+                    }}
+                    className={`cursor-pointer rounded-[var(--r)] border p-3.5 transition-colors ${
+                      isSelected
+                        ? 'border-[var(--accent-line)] bg-[var(--surface)] shadow-[var(--shadow-sm)]'
+                        : 'border-[var(--border)] bg-[var(--surface)]/80 hover:bg-[var(--surface)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-data text-[11px] text-[var(--text-3)]">
+                        {project.id}
+                      </span>
+                      <StatusBadge status={project.computed_status} />
+                    </div>
+                    <h3 className="mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--text)]">
+                      {project.title}
+                    </h3>
+                    <p className="mt-1 text-[11.5px] text-[var(--text-2)]">
+                      Kec. {project.region_name} • {project.category}
+                    </p>
+                    <div className="mt-2.5 flex items-center justify-between border-t border-[var(--divider)] pt-2 text-[11.5px]">
+                      <span className="font-mono-data font-medium text-[var(--text)]">
+                        {formatRupiah(project.budget_rp, true)}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono-data text-[var(--text-3)]">
+                          Fisik {project.physical_progress_pct}%
+                        </span>
+                        <Link
+                          to={`/project/${project.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="font-medium text-[var(--accent)] hover:underline"
+                        >
+                          Detail
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </Tooltip>
-                <Popup
-                  minWidth={295}
-                  maxWidth={350}
-                  autoPanPaddingTopLeft={[20, 120]}
-                  autoPanPaddingBottomRight={[20, 20]}
-                  eventHandlers={{
-                    remove: () => setSelectedId((curr) => (curr === project.id ? null : curr)),
-                  }}
-                >
-                  <ProjectPopupCard project={project} />
-                </Popup>
-              </CircleMarker>
-            );
-          })}
-        </MapContainer>
+                );
+              })}
+              {filteredProjects.length === 0 && (
+                <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-[12.5px] text-[var(--text-3)]">
+                  Tidak ada proyek yang sesuai dengan filter.
+                </div>
+              )}
+            </div>
+          </aside>
+
+          {/* Right Map Canvas */}
+          <div className="relative min-w-0 flex-1">
+            <MapContainer
+              center={[-7.028, 110.425]}
+              zoom={12}
+              zoomControl={true}
+              className="h-full w-full"
+            >
+              <MapFocusController selected={selectedProject} />
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              {filteredProjects.map((project) => {
+                const meta = getStatusMeta(project.computed_status);
+                const isSelected = project.id === selectedId;
+                return (
+                  <CircleMarker
+                    key={project.id}
+                    center={[project.lat, project.lng]}
+                    radius={isSelected ? 12 : project.computed_status === 'anomaly' ? 10 : 8}
+                    pathOptions={{
+                      color: isSelected ? 'var(--text)' : meta.color,
+                      weight: isSelected ? 2.5 : 1.5,
+                      fillColor: meta.color,
+                      fillOpacity: 0.88,
+                    }}
+                    eventHandlers={{
+                      click: () => setSelectedId(project.id),
+                    }}
+                  >
+                    <Tooltip direction="top" offset={[0, -8]} opacity={1}>
+                      <div className="min-w-[180px] space-y-1 p-1 text-[12.5px]">
+                        <div className="font-medium text-[var(--text)]">{project.title}</div>
+                        <div className="font-mono-data text-[11px] text-[var(--text-2)]">
+                          {formatRupiah(project.budget_rp, true)} • Fisik{' '}
+                          {project.physical_progress_pct}%
+                        </div>
+                      </div>
+                    </Tooltip>
+                    <Popup
+                      minWidth={295}
+                      maxWidth={350}
+                      autoPanPaddingTopLeft={[20, 20]}
+                      autoPanPaddingBottomRight={[20, 20]}
+                      eventHandlers={{
+                        remove: () => setSelectedId((curr) => (curr === project.id ? null : curr)),
+                      }}
+                    >
+                      <ProjectPopupCard project={project} />
+                    </Popup>
+                  </CircleMarker>
+                );
+              })}
+            </MapContainer>
+
+            {/* Compact Map Legend */}
+            <div className="pointer-events-auto absolute bottom-4 left-4 z-[800] hidden items-center gap-4 rounded-[var(--r)] border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-2 text-[12px] text-[var(--text)] shadow-[var(--shadow-pop)] backdrop-blur-md sm:flex">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-[var(--r-full)] bg-[var(--green)]" />
+                <span>Sesuai Jadwal</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-[var(--r-full)] bg-[var(--amber)]" />
+                <span>Terlambat</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-[var(--r-full)] bg-[var(--red)]" />
+                <span>Anomali</span>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
