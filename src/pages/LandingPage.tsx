@@ -1,10 +1,6 @@
 import {
-  AlertTriangle,
   ArrowRight,
   Camera,
-  CheckCircle2,
-  GitCompare,
-  Layers,
   MapPin,
   RotateCcw,
   ShieldAlert,
@@ -97,141 +93,105 @@ export function LandingPage() {
 
   const metrics = useMemo(() => {
     const totalProjects = projects.length;
-    const totalBudget = projects.reduce((acc, p) => acc + p.budget_rp, 0);
     const totalAbsorbed = projects.reduce(
       (acc, p) => acc + (p.budget_rp * p.budget_absorbed_pct) / 100,
       0
     );
-    const anomalyProjects = projects.filter((p) => p.computed_status === 'anomaly');
-    const onTrackCount = projects.filter(
-      (p) => p.computed_status === 'on_track' || p.computed_status === 'completed'
-    ).length;
+    const anomalyCount = projects.filter((p) => p.computed_status === 'anomaly').length;
 
     return {
       totalProjects,
-      totalBudget,
       totalAbsorbed,
-      anomalyCount: anomalyProjects.length,
-      onTrackCount,
+      anomalyCount,
       totalRegions: regions.length,
       totalAudits: audits.length,
-      featuredAnomalies: anomalyProjects.slice(0, 3),
     };
   }, [projects, regions, audits]);
 
   return (
-    <main className="animate-fade-in-up mx-auto max-w-[1200px] space-y-16 px-4 py-10 sm:space-y-20 sm:px-6 sm:py-14">
-      {/* Editorial Hero Section */}
-      <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-7">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
-            Kota Semarang • Pemantauan Infrastruktur Publik
-          </p>
+    <main className="animate-fade-in-up mx-auto max-w-[1120px] px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
+      {/* Centered Editorial Hero */}
+      <section className="mx-auto max-w-3xl text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
+          Kota Semarang • Sistem Akuntabilitas Infrastruktur
+        </p>
 
-          <h1 className="mt-3 text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--text)] sm:text-[44px]">
-            Awasi Anggaran &amp; Progres Infrastruktur Secara Transparan
-          </h1>
+        <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text)] sm:text-[48px]">
+          Awasi Anggaran &amp; Progres Infrastruktur Secara Transparan
+        </h1>
 
-          <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-[var(--text-2)] sm:text-[15.5px]">
-            RuangPantau memetakan proyek pembangunan daerah berbasis GIS, membandingkan efisiensi
-            anggaran antar kecamatan, mendeteksi anomali biaya maupun serapan secara otomatis, dan
-            membuka verifikasi foto lapangan oleh warga.
-          </p>
+        <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--text-2)] sm:text-[16px]">
+          Pemetaan proyek pembangunan berbasis GIS dengan deteksi anomali otomatis dan verifikasi
+          foto lapangan oleh warga.
+        </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <Link to="/peta" className="btn btn-primary btn-lg">
-              <span>Mulai Pantau Sekarang</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <span className="font-mono-data text-[12px] text-[var(--text-3)]">
-              {metrics.totalRegions} kecamatan • {metrics.totalProjects} proyek aktif
-            </span>
-          </div>
+        <div className="mt-7 flex justify-center">
+          <Link to="/peta" className="btn btn-primary btn-lg">
+            <span>Mulai Pantau Sekarang</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
 
-        {/* Live Telemetry Ledger Card */}
-        <div className="card overflow-hidden lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-[var(--divider)] bg-[var(--sunken)] px-5 py-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-              Ringkasan Data Terpantau
+        {/* Clean Inline Telemetry Strip */}
+        <div className="mt-10 grid grid-cols-2 divide-x divide-[var(--divider)] rounded-[var(--r-lg)] border border-[var(--border)] bg-[var(--surface)] py-3.5 shadow-[var(--shadow-sm)] sm:grid-cols-4">
+          <div className="px-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+              Proyek Aktif
             </span>
-            <span className="font-mono-data text-[11.5px] font-medium text-[var(--text-2)]">
-              TA 2025–2026
+            <span className="font-mono-data mt-0.5 block text-[19px] font-semibold text-[var(--text)]">
+              {loading ? '—' : <AnimatedNumber value={metrics.totalProjects} />}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 divide-x divide-y divide-[var(--divider)]">
-            <div className="p-5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Total Proyek
-              </span>
-              <p className="font-mono-data mt-1.5 text-[24px] font-semibold tracking-tight text-[var(--text)]">
-                {loading ? '—' : <AnimatedNumber value={metrics.totalProjects} />}
-              </p>
-              <span className="mt-1 block text-[11.5px] font-medium text-[var(--green)]">
-                {metrics.onTrackCount} normal / selesai
-              </span>
-            </div>
+          <div className="px-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+              Dana Terserap
+            </span>
+            <span className="font-mono-data mt-0.5 block text-[19px] font-semibold text-[var(--text)]">
+              {loading ? (
+                '—'
+              ) : (
+                <AnimatedNumber
+                  value={metrics.totalAbsorbed}
+                  formatter={(v) => formatRupiah(v, true)}
+                />
+              )}
+            </span>
+          </div>
 
-            <div className="p-5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Indikasi Anomali
-              </span>
-              <p className="font-mono-data mt-1.5 text-[24px] font-semibold tracking-tight text-[var(--red)]">
-                {loading ? '—' : <AnimatedNumber value={metrics.anomalyCount} />}
-              </p>
-              <span className="mt-1 block text-[11.5px] text-[var(--text-3)]">
-                perlu verifikasi audit
-              </span>
-            </div>
+          <div className="border-t border-[var(--divider)] px-4 pt-3 sm:border-t-0 sm:pt-0">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+              Anomali Terdeteksi
+            </span>
+            <span className="font-mono-data mt-0.5 block text-[19px] font-semibold text-[var(--red)]">
+              {loading ? '—' : <AnimatedNumber value={metrics.anomalyCount} />}
+            </span>
+          </div>
 
-            <div className="p-5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Dana Terserap
-              </span>
-              <p className="font-mono-data mt-1.5 text-[19px] font-semibold tracking-tight text-[var(--text)]">
-                {loading ? (
-                  '—'
-                ) : (
-                  <AnimatedNumber
-                    value={metrics.totalAbsorbed}
-                    formatter={(v) => formatRupiah(v, true)}
-                  />
-                )}
-              </p>
-              <span className="font-mono-data mt-1 block text-[11.5px] text-[var(--text-3)]">
-                dari {formatRupiah(metrics.totalBudget, true)}
-              </span>
-            </div>
-
-            <div className="p-5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Citizen Audit
-              </span>
-              <p className="font-mono-data mt-1.5 text-[24px] font-semibold tracking-tight text-[var(--text)]">
-                {loading ? '—' : <AnimatedNumber value={metrics.totalAudits} />}
-              </p>
-              <span className="mt-1 block text-[11.5px] text-[var(--text-3)]">
-                laporan warga masuk
-              </span>
-            </div>
+          <div className="border-t border-[var(--divider)] px-4 pt-3 sm:border-t-0 sm:pt-0">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
+              Citizen Audit
+            </span>
+            <span className="font-mono-data mt-0.5 block text-[19px] font-semibold text-[var(--text)]">
+              {loading ? '—' : <AnimatedNumber value={metrics.totalAudits} />}
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Interactive Anomaly Simulation Instrument */}
-      <section>
-        <div className="mb-5">
-          <h2 className="text-[21px] font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[23px]">
-            Simulasi Deteksi Anomali Langsung
-          </h2>
-          <p className="mt-1 text-[13.5px] text-[var(--text-2)]">
-            Pilih titik proyek di peta dan geser parameter di sebelah kanan untuk melihat bagaimana
-            status proyek berubah secara otomatis.
-          </p>
+      {/* Product Showcase: Interactive Map & Anomaly Simulator */}
+      <section className="mt-12 overflow-hidden rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-pop)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--sunken)] px-4 py-2.5 sm:px-5">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--text-2)]">
+            <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>Simulasi Interaktif Deteksi Anomali</span>
+          </div>
+          <span className="text-[11.5px] text-[var(--text-3)]">
+            Klik pin di peta atau geser slider untuk menguji ambang batas
+          </span>
         </div>
 
-        <div className="card grid overflow-hidden lg:grid-cols-12">
+        <div className="grid lg:grid-cols-12">
           <div className="h-[360px] border-b border-[var(--border)] sm:h-[420px] lg:col-span-7 lg:border-b-0 lg:border-r">
             {loading ? (
               <div className="flex h-full items-center justify-center text-[12.5px] text-[var(--text-2)]">
@@ -283,7 +243,7 @@ export function LandingPage() {
             )}
           </div>
 
-          <div className="flex flex-col justify-between bg-[var(--surface)] p-5 sm:p-6 lg:col-span-5">
+          <div className="flex flex-col justify-between p-5 sm:p-6 lg:col-span-5">
             {activeSimProject ? (
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
@@ -294,9 +254,9 @@ export function LandingPage() {
                       </span>
                       <StatusBadge status={activeSimProject.computed_status} />
                     </div>
-                    <h3 className="mt-1.5 truncate text-[15px] font-semibold text-[var(--text)]">
+                    <h2 className="mt-1.5 truncate text-[15px] font-semibold text-[var(--text)]">
                       {activeSimProject.title}
-                    </h3>
+                    </h2>
                   </div>
                   <button
                     type="button"
@@ -316,7 +276,7 @@ export function LandingPage() {
                 <div className="space-y-3 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3.5 text-[12.5px]">
                   <div>
                     <div className="mb-1 flex justify-between text-[var(--text-2)]">
-                      <span>Simulasi Serapan Anggaran</span>
+                      <span>Serapan Anggaran</span>
                       <span className="font-mono-data font-semibold text-[var(--text)]">
                         {simAbsorbed}%
                       </span>
@@ -333,7 +293,7 @@ export function LandingPage() {
 
                   <div>
                     <div className="mb-1 flex justify-between text-[var(--text-2)]">
-                      <span>Simulasi Progres Fisik</span>
+                      <span>Progres Fisik</span>
                       <span className="font-mono-data font-semibold text-[var(--text)]">
                         {simPhysical}%
                       </span>
@@ -392,206 +352,69 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Core Capabilities (Clean Architectural Grid) */}
-      <section>
+      {/* 3 Core Pillars */}
+      <section className="mt-20 border-t border-[var(--border)] pt-14">
+        <div className="grid gap-10 md:grid-cols-3">
+          <div>
+            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--accent)]">
+              <MapPin className="h-4 w-4" />
+              <span>01 • Pemetaan Spasial</span>
+            </div>
+            <h2 className="mt-2.5 text-[17px] font-semibold text-[var(--text)]">
+              Peta Proyek &amp; Komparasi Wilayah
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-2)]">
+              Telusuri sebaran proyek per kecamatan, kategori, dan tahun anggaran, lalu bandingkan
+              efisiensi biaya per satuan antar wilayah secara berdampingan.
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--red)]">
+              <ShieldAlert className="h-4 w-4" />
+              <span>02 • Deteksi Anomali</span>
+            </div>
+            <h2 className="mt-2.5 text-[17px] font-semibold text-[var(--text)]">
+              Kalkulasi Transparan Tiga Ambang
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-2)]">
+              Menandai otomatis biaya satuan di atas <span className="font-mono-data">125%</span>{' '}
+              rerata, selisih serapan terhadap fisik <span className="font-mono-data">&ge;20%</span>,
+              dan mayoritas laporan warga yang tidak sesuai.
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--green)]">
+              <Camera className="h-4 w-4" />
+              <span>03 • Citizen Audit</span>
+            </div>
+            <h2 className="mt-2.5 text-[17px] font-semibold text-[var(--text)]">
+              Verifikasi Bukti Foto Lapangan
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-2)]">
+              Masyarakat dapat mengirim foto kondisi lapangan dan penilaian kesesuaian pekerjaan
+              yang langsung memengaruhi status akuntabilitas proyek.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Minimal Closing Band */}
+      <section className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[var(--border)] pt-10 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-[21px] font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[23px]">
-            Instrumen Akuntabilitas Publik
+          <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-[var(--text)]">
+            Mulai pantau proyek di sekitar Anda
           </h2>
           <p className="mt-1 text-[13.5px] text-[var(--text-2)]">
-            Empat modul terintegrasi untuk pengawasan proyek infrastruktur berbasis data terbuka.
+            Buka peta interaktif untuk memeriksa realisasi anggaran di {metrics.totalRegions}{' '}
+            kecamatan Kota Semarang.
           </p>
         </div>
-
-        <div className="card mt-5 grid divide-y divide-[var(--divider)] overflow-hidden sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
-          <article className="p-5 sm:p-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] text-[var(--accent)]">
-              <MapPin className="h-4.5 w-4.5" />
-            </div>
-            <h3 className="mt-4 text-[15px] font-semibold text-[var(--text)]">Peta Spasial GIS</h3>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-2)]">
-              Sebaran titik proyek interaktif dengan kode warna status normal, terlambat, dan
-              anomali serta filter kecamatan, kategori, dan tahun anggaran.
-            </p>
-          </article>
-
-          <article className="p-5 sm:p-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] text-[var(--accent)]">
-              <GitCompare className="h-4.5 w-4.5" />
-            </div>
-            <h3 className="mt-4 text-[15px] font-semibold text-[var(--text)]">
-              Komparasi Wilayah
-            </h3>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-2)]">
-              Bandingkan alokasi anggaran, rasio ketepatan waktu, biaya rata-rata per kilometer, dan
-              jumlah anomali antar dua kecamatan secara berdampingan.
-            </p>
-          </article>
-
-          <article className="p-5 sm:p-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] text-[var(--red)]">
-              <AlertTriangle className="h-4.5 w-4.5" />
-            </div>
-            <h3 className="mt-4 text-[15px] font-semibold text-[var(--text)]">Deteksi Anomali</h3>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-2)]">
-              Evaluasi otomatis atas indikasi mark-up biaya satuan (&gt;125% rerata), ketimpangan
-              serapan vs fisik (&ge;20%), dan ketidaksesuaian laporan warga.
-            </p>
-          </article>
-
-          <article className="p-5 sm:p-6">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] text-[var(--green)]">
-              <Camera className="h-4.5 w-4.5" />
-            </div>
-            <h3 className="mt-4 text-[15px] font-semibold text-[var(--text)]">Citizen Audit</h3>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-[var(--text-2)]">
-              Warga dapat mengunggah foto kondisi lapangan dan verifikasi kesesuaian pekerjaan yang
-              langsung memengaruhi kalkulasi status proyek.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      {/* Transparent Anomaly Detection Rules */}
-      <section className="card p-6 sm:p-8">
-        <div>
-          <h2 className="text-[19px] font-semibold text-[var(--text)]">
-            Parameter Kalkulasi Anomali Transparan
-          </h2>
-          <p className="mt-1 text-[13px] text-[var(--text-2)]">
-            Setiap status peringatan dihitung terbuka berdasarkan tiga ambang batas terukur:
-          </p>
-        </div>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
-            <span className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--red)]">
-              01 • ANOMALI BIAYA
-            </span>
-            <p className="mt-2 text-[14.5px] font-semibold text-[var(--text)]">
-              Biaya Satuan &gt; 125% Rerata
-            </p>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--text-2)]">
-              Menandai proyek dengan nilai kontrak per unit di atas 125% rata-rata proyek kategori
-              dan satuan yang sama.
-            </p>
-          </div>
-
-          <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
-            <span className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--red)]">
-              02 • ANOMALI SERAPAN
-            </span>
-            <p className="mt-2 text-[14.5px] font-semibold text-[var(--text)]">
-              Serapan &minus; Progres Fisik &ge; 20%
-            </p>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--text-2)]">
-              Mendeteksi pencairan anggaran kas yang jauh mendahului realisasi fisik di lapangan.
-            </p>
-          </div>
-
-          <div className="rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4">
-            <span className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--red)]">
-              03 • ANOMALI WARGA
-            </span>
-            <p className="mt-2 text-[14.5px] font-semibold text-[var(--text)]">
-              &ge; 3 Laporan &amp; &gt; 60% Tidak Sesuai
-            </p>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--text-2)]">
-              Memicu status audit apabila mayoritas verifikasi lapangan warga menyatakan pekerjaan
-              tidak sesuai klaim.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Live Anomaly Watchlist */}
-      {metrics.featuredAnomalies.length > 0 && (
-        <section>
-          <div>
-            <h2 className="text-[21px] font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[23px]">
-              Sorotan Proyek Berstatus Anomali
-            </h2>
-            <p className="mt-1 text-[13.5px] text-[var(--text-2)]">
-              Proyek aktif yang terdeteksi memiliki deviasi anggaran, progres, atau audit warga.
-            </p>
-          </div>
-
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {metrics.featuredAnomalies.map((project) => (
-              <article key={project.id} className="card flex flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-data text-[11.5px] text-[var(--text-3)]">
-                      {project.id}
-                    </span>
-                    <StatusBadge status={project.computed_status} />
-                  </div>
-                  <h3 className="mt-2.5 text-[14.5px] font-semibold leading-snug text-[var(--text)]">
-                    {project.title}
-                  </h3>
-                  <p className="mt-1 text-[12.5px] text-[var(--text-2)]">
-                    Kec. {project.region_name} • {project.category}
-                  </p>
-
-                  <div className="mt-3 rounded-[var(--r-sm)] border border-[color-mix(in_srgb,var(--red)_30%,transparent)] bg-[color-mix(in_srgb,var(--red)_10%,transparent)] px-3 py-2 text-[11.5px] text-[var(--red)]">
-                    <div className="flex items-center gap-1.5 font-medium">
-                      <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                      <span>{project.anomaly_triggers[0]?.label ?? 'Terdeteksi Anomali'}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-4">
-                    <ProgressPair
-                      budgetPct={project.budget_absorbed_pct}
-                      physicalPct={project.physical_progress_pct}
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--divider)] pt-3">
-                  <span className="font-mono-data text-[12.5px] font-medium text-[var(--text)]">
-                    {formatRupiah(project.budget_rp, true)}
-                  </span>
-                  <span className="font-mono-data text-[11.5px] text-[var(--text-3)]">
-                    {project.audit_total} audit warga
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Bottom CTA */}
-      <section className="card relative overflow-hidden p-6 sm:p-10">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at right, var(--accent-soft), transparent 55%)',
-          }}
-        />
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-[12.5px] font-medium text-[var(--green)]">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Terbuka untuk Publik &amp; Pengawasan Partisipatif</span>
-            </div>
-            <h2 className="mt-2 text-[23px] font-semibold tracking-[-0.015em] text-[var(--text)]">
-              Mulai Pantau Proyek di Sekitar Anda
-            </h2>
-            <p className="mt-1 max-w-xl text-[13.5px] text-[var(--text-2)]">
-              Periksa realisasi anggaran proyek infrastruktur di Kota Semarang atau kirimkan bukti
-              foto lapangan langsung dari lokasi.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to="/peta" className="btn btn-primary btn-lg">
-              <Layers className="h-4 w-4" />
-              <span>Buka RuangPantau</span>
-            </Link>
-          </div>
-        </div>
+        <Link to="/peta" className="btn btn-primary btn-lg shrink-0">
+          <span>Buka RuangPantau</span>
+          <ArrowRight className="h-4 w-4" />
+        </Link>
       </section>
     </main>
   );
