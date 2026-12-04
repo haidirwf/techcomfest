@@ -111,7 +111,7 @@ export function DashboardPage() {
   }, [filteredProjects]);
 
   return (
-    <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8">
+    <main className="animate-fade-in-up mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8">
       {/* Header & Filter Card */}
       <section className="card overflow-hidden">
         <div className="border-b border-[var(--divider)] p-5 sm:p-6">
@@ -351,7 +351,7 @@ export function DashboardPage() {
           </div>
         </section>
       ) : (
-        <section className="card mt-6 grid overflow-hidden lg:h-[580px] lg:grid-cols-12">
+        <section className="card mt-6 grid overflow-hidden lg:h-[620px] lg:grid-cols-12">
           {/* Left Project Sidebar */}
           <aside className="flex max-h-[340px] flex-col border-b border-[var(--border)] bg-[var(--surface)] lg:col-span-4 lg:max-h-none lg:border-b-0 lg:border-r">
             <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-side)] px-4 py-2.5 sm:px-5">
