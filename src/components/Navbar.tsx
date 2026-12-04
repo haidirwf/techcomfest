@@ -1,4 +1,4 @@
-import { GitCompare, Home, MapPin, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { GitCompare, MapPin, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../context/ThemeContext';
 
@@ -8,7 +8,6 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
 
   const navItems = [
-    { to: '/', label: 'Beranda', icon: Home },
     { to: '/peta', label: 'Peta Infrastruktur', icon: MapPin },
     { to: '/compare', label: 'Komparasi Wilayah', icon: GitCompare },
     { to: '/admin', label: 'Panel Admin', icon: ShieldCheck },
