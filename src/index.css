@@ -307,8 +307,12 @@
   font-family: var(--font);
 }
 
-.leaflet-container a {
+.leaflet-container a:not(.btn) {
   color: inherit;
+}
+
+.leaflet-container a.btn-primary {
+  color: var(--on-accent);
 }
 
 [data-theme="light"] .leaflet-tile-pane {
