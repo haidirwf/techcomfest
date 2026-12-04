@@ -1,14 +1,17 @@
 import {
   AlertTriangle,
+  ArrowRight,
   Camera,
   CheckCircle2,
   GitCompare,
+  Layers,
   MapPin,
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
+import { Link } from 'react-router-dom';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { ProgressPair } from '../components/ProgressPair';
 import { StatusBadge } from '../components/StatusBadge';
@@ -123,6 +126,13 @@ export function LandingPage() {
               anggaran antar kecamatan, mendeteksi anomali biaya maupun serapan secara otomatis, dan
               membuka verifikasi foto lapangan oleh warga.
             </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/peta" className="btn btn-primary btn-lg">
+                <span>Mulai Pantau Sekarang</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
 
           {/* Live Telemetry Summary Card */}
@@ -545,6 +555,12 @@ export function LandingPage() {
               Periksa realisasi anggaran proyek infrastruktur di Kota Semarang atau kirimkan bukti
               foto lapangan langsung dari lokasi.
             </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/peta" className="btn btn-primary btn-lg">
+              <Layers className="h-4 w-4" />
+              <span>Buka RuangPantau</span>
+            </Link>
           </div>
         </div>
       </section>
