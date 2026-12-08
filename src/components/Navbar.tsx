@@ -1,11 +1,9 @@
-import { GitCompare, MapPin, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { GitCompare, MapPin, ShieldCheck } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
 
 export function Navbar() {
   const { pathname } = useLocation();
   const isLanding = pathname === '/';
-  const { theme, toggleTheme } = useTheme();
 
   const navItems = [
     { to: '/peta', label: 'Peta Infrastruktur', icon: MapPin },
@@ -30,53 +28,33 @@ export function Navbar() {
           </div>
         </Link>
 
-        <div className="flex items-center gap-1.5">
-          {!isLanding && (
-            <>
-              <nav className="flex items-center gap-1">
-                {navItems.map((item) => {
-                  const active =
-                    item.to === '/'
-                      ? pathname === '/'
-                      : item.to === '/peta'
-                        ? pathname === '/peta' || pathname.startsWith('/project/')
-                        : pathname.startsWith(item.to);
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      className={`inline-flex h-[30px] items-center gap-1.5 rounded-[var(--r-sm)] px-2.5 text-[12.5px] font-medium transition-colors ${
-                        active
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                          : 'text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span className="hidden md:inline">{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
-
-              <div className="mx-1 h-4 w-px bg-[var(--border)]" />
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'light' ? 'Aktifkan mode gelap' : 'Aktifkan mode terang'}
-            title={theme === 'light' ? 'Mode Gelap' : 'Mode Terang'}
-            className="btn btn-ghost btn-sm w-[28px] px-0"
-          >
-            {theme === 'light' ? (
-              <Moon className="h-3.5 w-3.5" />
-            ) : (
-              <Sun className="h-3.5 w-3.5" />
-            )}
-          </button>
-        </div>
+        {!isLanding && (
+          <nav className="flex items-center gap-1">
+            {navItems.map((item) => {
+              const active =
+                item.to === '/'
+                  ? pathname === '/'
+                  : item.to === '/peta'
+                    ? pathname === '/peta' || pathname.startsWith('/project/')
+                    : pathname.startsWith(item.to);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`inline-flex h-[30px] items-center gap-1.5 rounded-[var(--r-sm)] px-2.5 text-[12.5px] font-medium transition-colors ${
+                    active
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden md:inline">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        )}
       </div>
     </header>
   );

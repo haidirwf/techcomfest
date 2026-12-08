@@ -28,7 +28,6 @@
 
   /* Accent System */
   --acc-l: #4b5bd6;
-  --acc-d: #8e9af3;
   --accent: var(--acc-l);
   --on-accent: #ffffff;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
@@ -58,83 +57,21 @@
   --shadow-drag: 0 14px 32px rgba(28, 25, 20, 0.14), 0 0 0 1px var(--border-strong);
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  /* Surfaces & Backgrounds */
-  --bg: #1a1a19;
-  --bg-side: #151514;
-  --surface: #1d1d1c;
-  --surface-2: #252524;
-  --surface-3: #2d2d2b;
-  --sunken: #181817;
-  --overlay: rgba(0, 0, 0, 0.55);
-
-  /* Borders & Dividers */
-  --border: #2c2b29;
-  --border-strong: #3a3936;
-  --divider: #252523;
-
-  /* Text Hierarchy */
-  --text: #eceae5;
-  --text-2: #b5b2ab;
-  --text-3: #9a968f;
-  --text-4: #6f6c66;
-  --text-inv: #151514;
-
-  /* Accent System */
-  --accent: var(--acc-d);
-  --on-accent: #12131c;
-  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
-  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
-
-  /* Semantic & Status Colors */
-  --green: #5cba86;
-  --amber: #d8a443;
-  --red: #e57d70;
-  --blue: #72a5ea;
-  --violet: #a98deb;
-  --teal: #58c0b6;
-  --rose: #e68aab;
-  --orange: #e3925f;
-  --gray: #8f8b84;
-
-  --st-backlog: #6f6c66;
-  --st-todo: #a6a39c;
-  --st-progress: #d8a443;
-  --st-review: #a98deb;
-  --st-done: #5cba86;
-
-  /* Elevation & Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--border);
-  --shadow-pop: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--border);
-  --shadow-drag: 0 16px 36px rgba(0, 0, 0, 0.52), 0 0 0 1px var(--border-strong);
-}
-
 /* Swappable Accent Variants */
 [data-accent="blue"] {
   --acc-l: #2f6cd4;
-  --acc-d: #74a7f0;
 }
 [data-accent="violet"] {
   --acc-l: #7348cc;
-  --acc-d: #ae93f0;
 }
 [data-accent="teal"] {
   --acc-l: #1a7f7a;
-  --acc-d: #5cc4ba;
 }
 [data-accent="rose"] {
   --acc-l: #b93d68;
-  --acc-d: #ec8dae;
 }
 [data-accent="graphite"] {
   --acc-l: #34332f;
-  --acc-d: #d9d6cf;
-}
-[data-theme="dark"][data-accent="graphite"] {
-  --on-accent: #151514;
 }
 
 :root {
@@ -301,7 +238,7 @@
   color: var(--text);
 }
 
-/* Leaflet Integration (Light & Dark aware) */
+/* Leaflet Integration */
 .leaflet-container {
   background: var(--sunken);
   font-family: var(--font);
@@ -315,12 +252,8 @@
   color: var(--on-accent);
 }
 
-[data-theme="light"] .leaflet-tile-pane {
+.leaflet-tile-pane {
   filter: saturate(0.78) contrast(0.96) brightness(1.02);
-}
-
-[data-theme="dark"] .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(70%);
 }
 
 .leaflet-tooltip {
