@@ -4,8 +4,10 @@ import {
   Building2,
   Calendar,
   Camera,
+  Check,
   CheckCircle2,
   MapPin,
+  Share2,
   Upload,
   X,
   XCircle,
@@ -39,6 +41,17 @@ export function ProjectDetailPage() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>('');
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyProjectLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
   const [submitStage, setSubmitStage] = useState<'uploading' | 'saving' | null>(null);
   const [submitMessage, setSubmitMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
@@ -176,10 +189,24 @@ export function ProjectDetailPage() {
 
   return (
     <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
-      <Link to="/peta" className="btn btn-secondary btn-sm">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Kembali ke Peta Infrastruktur</span>
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link to="/peta" className="btn btn-secondary btn-sm">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Kembali ke Peta Infrastruktur</span>
+        </Link>
+        <button
+          type="button"
+          onClick={handleCopyProjectLink}
+          className="btn btn-secondary btn-sm"
+        >
+          {copiedLink ? (
+            <Check className="h-3.5 w-3.5 text-[var(--green)]" />
+          ) : (
+            <Share2 className="h-3.5 w-3.5" />
+          )}
+          <span>{copiedLink ? 'Tautan Tersalin' : 'Salin Tautan'}</span>
+        </button>
+      </div>
 
       {/* Project Header */}
       <section className="card mt-5 p-6 sm:p-8">

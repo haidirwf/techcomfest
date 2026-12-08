@@ -1,5 +1,5 @@
-import { ArrowRight, GitCompare } from 'lucide-react';
-import { useMemo } from 'react';
+import { ArrowRight, Check, Download, GitCompare, Share2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Bar,
@@ -14,6 +14,7 @@ import {
 import { StatusBadge } from '../components/StatusBadge';
 import { useData } from '../context/DataContext';
 import { formatRupiah } from '../lib/anomaly';
+import { downloadCsv } from '../lib/csv';
 import type { EnrichedProject, ProjectCategory } from '../types';
 
 interface RegionMetrics {
@@ -75,6 +76,7 @@ function computeRegionMetrics(
 export function ComparePage() {
   const { regions, projects, loading } = useData();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [copied, setCopied] = useState(false);
   const regionAId = searchParams.get('a') ?? 'reg-tembalang';
   const regionBId = searchParams.get('b') ?? 'reg-pedurungan';
 
@@ -92,6 +94,36 @@ export function ComparePage() {
       next.set('b', id);
       return next;
     }, { replace: true });
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const handleExportCompareCsv = () => {
+    downloadCsv(
+      `ruangpantau-komparasi-${metricsA.regionName}-vs-${metricsB.regionName}.csv`,
+      [
+        'Metrik',
+        `Kec. ${metricsA.regionName}`,
+        `Kec. ${metricsB.regionName}`,
+      ],
+      [
+        ['Total Anggaran (Rp)', metricsA.totalBudget, metricsB.totalBudget],
+        ['Jumlah Proyek', metricsA.projectCount, metricsB.projectCount],
+        ['Rasio Tepat Waktu (%)', metricsA.onTimePct, metricsB.onTimePct],
+        ['Rata-rata Biaya Jalan (Rp/km)', metricsA.avgRoadCostPerKm, metricsB.avgRoadCostPerKm],
+        ['Proyek Anomali', metricsA.anomalyCount, metricsB.anomalyCount],
+        ['Rata-rata Serapan Anggaran (%)', metricsA.avgBudgetPct, metricsB.avgBudgetPct],
+        ['Rata-rata Progres Fisik (%)', metricsA.avgPhysicalPct, metricsB.avgPhysicalPct],
+      ]
+    );
   };
 
   const effectiveA = regions.some((r) => r.id === regionAId)
@@ -215,6 +247,31 @@ export function ComparePage() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="mt-4 flex items-center gap-1.5 sm:mt-5">
+              <button
+                type="button"
+                onClick={handleExportCompareCsv}
+                className="btn btn-secondary btn-sm"
+                title="Ekspor ringkasan komparasi ke CSV"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className="btn btn-secondary btn-sm"
+                title="Salin tautan komparasi"
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-[var(--green)]" />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5" />
+                )}
+                <span>{copied ? 'Tersalin' : 'Salin'}</span>
+              </button>
             </div>
           </div>
         </div>

@@ -195,6 +195,20 @@ export async function submitCitizenAudit(input: {
   return audit;
 }
 
+export async function deleteCitizenAudit(id: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.from('citizen_audits').delete().eq('id', id);
+    if (error) throw new Error(error.message);
+    return;
+  }
+
+  const current = readLocal<CitizenAudit[]>(STORAGE_AUDITS_KEY, SEED_AUDITS);
+  writeLocal(
+    STORAGE_AUDITS_KEY,
+    current.filter((a) => a.id !== id)
+  );
+}
+
 export async function signInAdmin(
   email: string,
   password: string

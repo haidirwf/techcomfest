@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { CommandPalette } from './components/CommandPalette';
 import { Navbar } from './components/Navbar';
 import { DataProvider } from './context/DataContext';
@@ -26,6 +26,32 @@ function PageFallback() {
   );
 }
 
+function NotFoundPage() {
+  return (
+    <main className="animate-fade-in-up mx-auto flex max-w-[640px] flex-col items-center px-4 py-20 text-center sm:px-6">
+      <div className="card w-full p-8">
+        <span className="font-mono-data rounded-[var(--r-xs)] border border-[var(--border)] bg-[var(--sunken)] px-2.5 py-0.5 text-[11.5px] text-[var(--text-3)]">
+          404
+        </span>
+        <h1 className="mt-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text)]">
+          Halaman Tidak Ditemukan
+        </h1>
+        <p className="mt-2 text-[13.5px] text-[var(--text-2)]">
+          Tautan yang Anda buka tidak tersedia atau telah dipindahkan.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          <Link to="/" className="btn btn-secondary btn-md">
+            Beranda
+          </Link>
+          <Link to="/peta" className="btn btn-primary btn-md">
+            Buka Peta Infrastruktur
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export function App() {
   return (
     <DataProvider>
@@ -40,6 +66,7 @@ export function App() {
               <Route path="/compare" element={<ComparePage />} />
               <Route path="/project/:id" element={<ProjectDetailPage />} />
               <Route path="/admin" element={<AdminPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </div>

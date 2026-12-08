@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   createProject as apiCreateProject,
+  deleteCitizenAudit as apiDeleteCitizenAudit,
   deleteProject as apiDeleteProject,
   fetchAllData,
   resetDemoData as apiResetDemoData,
@@ -26,6 +27,7 @@ interface DataContextValue {
     comment: string;
     verdict: 'match' | 'mismatch';
   }) => Promise<CitizenAudit>;
+  removeCitizenAudit: (id: string) => Promise<void>;
   resetDemo: () => Promise<void>;
 }
 
@@ -85,6 +87,11 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     return created;
   };
 
+  const removeCitizenAudit = async (id: string) => {
+    await apiDeleteCitizenAudit(id);
+    await refresh();
+  };
+
   const resetDemo = async () => {
     apiResetDemoData();
     await refresh();
@@ -103,6 +110,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         editProject,
         removeProject,
         addCitizenAudit,
+        removeCitizenAudit,
         resetDemo,
       }}
     >

@@ -71,6 +71,9 @@ CREATE POLICY "Admins can update projects"
 CREATE POLICY "Admins can delete projects"
   ON projects FOR DELETE TO authenticated USING (true);
 
+CREATE POLICY "Admins can delete citizen_audits"
+  ON citizen_audits FOR DELETE TO authenticated USING (true);
+
 -- Storage Bucket for Audit Photos
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('audit-photos', 'audit-photos', true)

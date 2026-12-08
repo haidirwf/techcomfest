@@ -84,8 +84,16 @@ const EMPTY_FORM: Omit<Project, 'id'> = {
 };
 
 export function AdminPage() {
-  const { regions, projects, audits, addProject, editProject, removeProject, resetDemo } =
-    useData();
+  const {
+    regions,
+    projects,
+    audits,
+    addProject,
+    editProject,
+    removeProject,
+    removeCitizenAudit,
+    resetDemo,
+  } = useData();
 
   const [session, setSession] = useState<{ email: string } | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -99,6 +107,7 @@ export function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [tableSearch, setTableSearch] = useState('');
+  const [showAllAudits, setShowAllAudits] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   const filteredProjects = useMemo(() => {
@@ -187,6 +196,11 @@ export function AdminPage() {
   const handleDelete = async (id: string, title: string) => {
     if (!window.confirm(`Hapus proyek "${title}"?`)) return;
     await removeProject(id);
+  };
+
+  const handleDeleteAudit = async (id: string, reporter: string) => {
+    if (!window.confirm(`Hapus laporan warga oleh "${reporter}"?`)) return;
+    await removeCitizenAudit(id);
   };
 
   if (authLoading) {
@@ -430,11 +444,22 @@ export function AdminPage() {
 
       {/* Recent Citizen Audits Moderation List */}
       <section className="card mt-6 p-6">
-        <h2 className="text-[16px] font-semibold text-[var(--text)]">
-          Laporan Citizen Audit Terbaru ({audits.length})
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[16px] font-semibold text-[var(--text)]">
+            Moderasi Laporan Citizen Audit ({audits.length})
+          </h2>
+          {audits.length > 8 && (
+            <button
+              type="button"
+              onClick={() => setShowAllAudits((v) => !v)}
+              className="btn btn-secondary btn-sm"
+            >
+              {showAllAudits ? 'Tampilkan 8 Terbaru' : `Lihat Semua (${audits.length})`}
+            </button>
+          )}
+        </div>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {audits.slice(0, 8).map((audit) => {
+          {(showAllAudits ? audits : audits.slice(0, 8)).map((audit) => {
             const proj = projects.find((pr) => pr.id === audit.project_id);
             return (
               <div
@@ -464,20 +489,31 @@ export function AdminPage() {
                     <span className="truncate text-[12.5px] font-semibold text-[var(--text)]">
                       {audit.reporter_name}
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-[var(--r-xs)] border px-2 py-0.5 text-[11px] font-medium ${
-                        audit.verdict === 'match'
-                          ? 'border-[color-mix(in_srgb,var(--green)_30%,transparent)] bg-[color-mix(in_srgb,var(--green)_12%,transparent)] text-[var(--green)]'
-                          : 'border-[color-mix(in_srgb,var(--red)_30%,transparent)] bg-[color-mix(in_srgb,var(--red)_12%,transparent)] text-[var(--red)]'
-                      }`}
-                    >
-                      {audit.verdict === 'match' ? (
-                        <CheckCircle2 className="h-3 w-3" />
-                      ) : (
-                        <XCircle className="h-3 w-3" />
-                      )}
-                      <span>{audit.verdict === 'match' ? 'Sesuai' : 'Tidak Sesuai'}</span>
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-[var(--r-xs)] border px-2 py-0.5 text-[11px] font-medium ${
+                          audit.verdict === 'match'
+                            ? 'border-[color-mix(in_srgb,var(--green)_30%,transparent)] bg-[color-mix(in_srgb,var(--green)_12%,transparent)] text-[var(--green)]'
+                            : 'border-[color-mix(in_srgb,var(--red)_30%,transparent)] bg-[color-mix(in_srgb,var(--red)_12%,transparent)] text-[var(--red)]'
+                        }`}
+                      >
+                        {audit.verdict === 'match' ? (
+                          <CheckCircle2 className="h-3 w-3" />
+                        ) : (
+                          <XCircle className="h-3 w-3" />
+                        )}
+                        <span>{audit.verdict === 'match' ? 'Sesuai' : 'Tidak Sesuai'}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteAudit(audit.id, audit.reporter_name)}
+                        aria-label={`Hapus laporan ${audit.reporter_name}`}
+                        title="Hapus laporan"
+                        className="btn btn-ghost btn-sm h-6 w-6 px-0 text-[var(--red)] hover:bg-[color-mix(in_srgb,var(--red)_10%,transparent)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                   <Link
                     to={`/project/${audit.project_id}`}

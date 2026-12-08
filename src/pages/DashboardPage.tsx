@@ -1,20 +1,32 @@
-import { ArrowRight, ChevronDown, List, Map as MapIcon, RotateCcw, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  Download,
+  List,
+  LocateFixed,
+  Map as MapIcon,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleMarker, MapContainer, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { ProjectPopupCard } from '../components/MapDrawer';
 import { StatusBadge } from '../components/StatusBadge';
 import { useData } from '../context/DataContext';
 import { formatRupiah, getStatusMeta } from '../lib/anomaly';
+import { downloadCsv } from '../lib/csv';
 import type { EnrichedProject, ProjectCategory, ProjectStatus } from '../types';
 
 function MapFocusController({
   selected,
   projects,
+  userLocation,
 }: {
   selected: EnrichedProject | undefined;
   projects: EnrichedProject[];
+  userLocation: [number, number] | null;
 }) {
   const map = useMap();
   const hasFittedInitial = useRef(false);
@@ -35,18 +47,45 @@ function MapFocusController({
     }
   }, [selected, map]);
 
+  useEffect(() => {
+    if (userLocation) {
+      map.flyTo(userLocation, 14, { duration: 0.5 });
+    }
+  }, [userLocation, map]);
+
   return null;
 }
 
 export function DashboardPage() {
   const { projects, regions, loading } = useData();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [regionFilter, setRegionFilter] = useState<string>('all');
-  const [categoryFilter, setCategoryFilter] = useState<ProjectCategory | 'all'>('all');
-  const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
-  const [yearFilter, setYearFilter] = useState<string>('all');
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+
+  const searchQuery = searchParams.get('q') ?? '';
+  const regionFilter = searchParams.get('region') ?? 'all';
+  const categoryFilter = (searchParams.get('category') as ProjectCategory | 'all') ?? 'all';
+  const statusFilter = (searchParams.get('status') as ProjectStatus | 'all') ?? 'all';
+  const yearFilter = searchParams.get('year') ?? 'all';
+
+  const updateFilterParam = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || value === 'all') {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const setSearchQuery = (val: string) => updateFilterParam('q', val);
+  const setRegionFilter = (val: string) => updateFilterParam('region', val);
+  const setCategoryFilter = (val: ProjectCategory | 'all') => updateFilterParam('category', val);
+  const setStatusFilter = (val: ProjectStatus | 'all') => updateFilterParam('status', val);
+  const setYearFilter = (val: string) => updateFilterParam('year', val);
 
   const years = useMemo(() => {
     const set = new Set(projects.map((p) => p.fiscal_year));
@@ -61,11 +100,59 @@ export function DashboardPage() {
     yearFilter !== 'all';
 
   const resetFilters = () => {
-    setSearchQuery('');
-    setRegionFilter('all');
-    setCategoryFilter('all');
-    setStatusFilter('all');
-    setYearFilter('all');
+    setSearchParams({}, { replace: true });
+  };
+
+  const handleLocateMe = () => {
+    if (!navigator.geolocation) {
+      setGeoError('Browser tidak mendukung geolokasi.');
+      return;
+    }
+    setLocating(true);
+    setGeoError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation([pos.coords.latitude, pos.coords.longitude]);
+        setLocating(false);
+      },
+      () => {
+        setGeoError('Izin lokasi ditolak atau tidak tersedia.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  const handleExportCsv = () => {
+    downloadCsv(
+      `ruangpantau-proyek-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        'ID',
+        'Judul Proyek',
+        'Kecamatan',
+        'Kategori',
+        'Tahun Anggaran',
+        'Kontraktor',
+        'Nilai Kontrak (Rp)',
+        'Serapan Anggaran (%)',
+        'Progres Fisik (%)',
+        'Status',
+        'Pemicu Anomali',
+      ],
+      filteredProjects.map((p) => [
+        p.id,
+        p.title,
+        p.region_name,
+        p.category,
+        p.fiscal_year,
+        p.contractor,
+        p.budget_rp,
+        p.budget_absorbed_pct,
+        p.physical_progress_pct,
+        getStatusMeta(p.computed_status).label,
+        p.anomaly_triggers.map((t) => t.label).join('; '),
+      ])
+    );
   };
 
   const filteredProjects = useMemo(() => {
@@ -169,6 +256,17 @@ export function DashboardPage() {
                     <span>Reset</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={handleExportCsv}
+                  disabled={filteredProjects.length === 0}
+                  title="Unduh data proyek terfilter dalam format CSV"
+                  className="btn btn-secondary btn-sm"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Ekspor CSV</span>
+                </button>
 
                 <div className="inline-flex h-[30px] items-center rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--sunken)] p-0.5">
                   <button
@@ -454,11 +552,31 @@ export function DashboardPage() {
               zoomControl={true}
               className="h-full w-full"
             >
-              <MapFocusController selected={selectedProject} projects={filteredProjects} />
+              <MapFocusController
+                selected={selectedProject}
+                projects={filteredProjects}
+                userLocation={userLocation}
+              />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
+              {userLocation && (
+                <CircleMarker
+                  center={userLocation}
+                  radius={7}
+                  pathOptions={{
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: 'var(--accent)',
+                    fillOpacity: 1,
+                  }}
+                >
+                  <Tooltip direction="top" offset={[0, -6]}>
+                    <span className="text-[12px] font-medium">Lokasi Anda</span>
+                  </Tooltip>
+                </CircleMarker>
+              )}
               {filteredProjects.map((project) => {
                 const meta = getStatusMeta(project.computed_status);
                 const isSelected = project.id === selectedId;
@@ -501,6 +619,25 @@ export function DashboardPage() {
                 );
               })}
             </MapContainer>
+
+            {/* Locate Me Control */}
+            <div className="pointer-events-auto absolute right-4 top-4 z-[800] flex flex-col items-end gap-1.5">
+              <button
+                type="button"
+                onClick={handleLocateMe}
+                disabled={locating}
+                className="btn btn-secondary btn-sm bg-[var(--surface)]/95 shadow-[var(--shadow-sm)] backdrop-blur-md"
+                title="Pusatkan peta ke lokasi Anda saat ini"
+              >
+                <LocateFixed className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>{locating ? 'Mencari...' : 'Lokasi Saya'}</span>
+              </button>
+              {geoError && (
+                <div className="rounded-[var(--r-sm)] border border-[color-mix(in_srgb,var(--red)_30%,transparent)] bg-[var(--surface)]/95 px-2.5 py-1 text-[11px] text-[var(--red)] shadow-[var(--shadow-sm)]">
+                  {geoError}
+                </div>
+              )}
+            </div>
 
             {/* Compact Map Legend */}
             <div className="pointer-events-auto absolute bottom-4 left-4 z-[800] hidden items-center gap-3.5 rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)]/95 px-3 py-1.5 text-[11.5px] text-[var(--text-2)] shadow-[var(--shadow-sm)] backdrop-blur-md sm:flex">
