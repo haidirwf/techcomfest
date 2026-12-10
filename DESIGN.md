@@ -1,105 +1,186 @@
+---
+name: "RuangPantau Design System"
+description: "Clean, high-clarity light-mode civic accountability design system with royal blue accents, teal status indicators, and amber urgency cues."
+---
+
 # RuangPantau — Design System
 
-> "Calm, warm, high-clarity civic accountability interface."
+## Overview
 
-Dokumen ini mendefinisikan sistem desain resmi **RuangPantau** (*Sistem Akuntabilitas & Komparasi Spasial Infrastruktur Publik*) yang diimplementasikan pada [src/index.css](src/index.css). Aplikasi beroperasi secara eksklusif dalam **light mode**.
+RuangPantau menggunakan sistem desain light-mode bergaya **Corporate / Modern** yang bersih, berjarak lega, dan berfokus pada keterbacaan cepat untuk data spasial, anggaran publik, dan laporan warga (*Citizen Audit*). Setiap permukaan memprioritaskan kejelasan informasi tanpa noise visual.
 
----
+## Colors
 
-## 1. Filosofi Desain
+Palet memadukan kanvas cool slate (`#F8FAFC`) dan kartu putih bersih (`#FFFFFF`) dengan **Royal Blue** (`#2563EB`) untuk aksi utama dan navigasi aktif, **Teal Status** (`#0D9488`) untuk status berjalan sesuai jadwal/selesai, **Amber Due** (`#F59E0B` / `#855300`) untuk keterlambatan, dan **Error Red** (`#BA1A1A`) untuk anomali.
 
-- **Warm Neutrality**: Kanvas off-white hangat (`#fbfaf8`) dengan permukaan kartu putih (`#ffffff`) dan pembatas stone-tinted (`#e9e7e2`) untuk kenyamanan baca data anggaran dan peta spasial.
-- **Always Paired Semantic Indicators**: Status proyek (`Sesuai Jadwal`, `Terlambat`, `Terdeteksi Anomali`) selalu ditampilkan sebagai badge terstruktur dengan label teks dan ikon/warna semantik—dilarang menggunakan dot-pill dekoratif atau sparkle/AI badge.
-- **4pt Spatial Grid**: Seluruh spasi, ukuran tombol, radius, dan ritme layout mengacu pada skala dasar 4px.
-- **Tabular Data Precision**: Nominal rupiah, persentase, ID proyek, dan koordinat geografis menggunakan font monospace (`Geist Mono`) dengan `font-variant-numeric: tabular-nums`.
+- **Primary (`#2563EB`):** Aksi utama (CTA, Submit, Fokus Peta), status navigasi aktif, dan indikator progres.
+- **Teal Status (`#0D9488`):** Menandakan proyek berjalan sesuai jadwal, selesai, atau laporan warga sesuai.
+- **Amber Due (`#F59E0B`):** Menandakan proyek terlambat (*overdue*) tanpa kelelahan visual warna merah.
+- **Error / Anomaly (`#BA1A1A`):** Menandakan anomali biaya, serapan anggaran, atau ketidaksesuaian laporan warga.
+- **Surfaces:** Kanvas halaman `#F8FAFC` dengan kartu `#FFFFFF` yang dipisahkan garis tipis `#E2E8F0` dan bayangan ambient lembut.
 
----
+```yaml
+colors:
+  royal-blue: "#2563EB"
+  teal-status: "#0D9488"
+  amber-due: "#F59E0B"
+  light:
+    primary: "#2563EB"
+    on-primary: "#FFFFFF"
+    primary-container: "#EEF0FF"
+    on-primary-container: "#002A78"
+    secondary: "#0D9488"
+    on-secondary: "#FFFFFF"
+    secondary-container: "#B3FFF3"
+    on-secondary-container: "#003732"
+    warning: "#855300"
+    on-warning: "#FFFFFF"
+    warning-container: "#FFEEDE"
+    on-warning-container: "#472A00"
+    surface: "#F8FAFC"
+    on-surface: "#0B1C30"
+    surface-container-lowest: "#FFFFFF"
+    surface-container: "#F1F5F9"
+    surface-container-high: "#E2E8F0"
+    on-surface-variant: "#505F76"
+    outline: "#8292AA"
+    outline-variant: "#E2E8F0"
+    error: "#BA1A1A"
+    on-error: "#FFFFFF"
+```
 
-## 2. Color System (Light Mode)
+## Typography
 
-### Surfaces & Backgrounds
+RuangPantau menggunakan **Mulish** untuk judul geometris yang jelas, **Instrument Sans** untuk label UI dan teks isi, serta **Spline Sans Mono** untuk nominal rupiah, persentase, ID proyek, dan koordinat geografis (`tabular-nums`).
 
-| Token | Value | Usage |
-| :--- | :--- | :--- |
-| `--bg` | `#fbfaf8` | Main application canvas |
-| `--bg-side` | `#f4f3f0` | Sidebar header & secondary panels |
-| `--surface` | `#ffffff` | Cards, panels, popovers, primary containers |
-| `--surface-2` | `#f6f5f2` | Hover states, subtle fills |
-| `--surface-3` | `#eeede9` | Tertiary surfaces, active pills, progress tracks |
-| `--sunken` | `#f7f6f3` | Recessed areas, input wells, KPI strips |
-| `--overlay` | `rgba(24, 22, 19, 0.28)` | Modal & dialog backdrops |
+```yaml
+typography:
+  display-lg:
+    fontFamily: "Mulish"
+    fontSize: 36px
+    fontWeight: 700
+    lineHeight: 42px
+    letterSpacing: -0.5px
+  display-lg-mobile:
+    fontFamily: "Mulish"
+    fontSize: 28px
+    fontWeight: 700
+    lineHeight: 34px
+    letterSpacing: -0.4px
+  headline-lg:
+    fontFamily: "Mulish"
+    fontSize: 24px
+    fontWeight: 700
+    lineHeight: 30px
+    letterSpacing: -0.3px
+  headline-md:
+    fontFamily: "Mulish"
+    fontSize: 20px
+    fontWeight: 700
+    lineHeight: 26px
+    letterSpacing: -0.2px
+  title-md:
+    fontFamily: "Mulish"
+    fontSize: 17px
+    fontWeight: 700
+    lineHeight: 22px
+    letterSpacing: -0.1px
+  title-sm:
+    fontFamily: "Instrument Sans"
+    fontSize: 15px
+    fontWeight: 600
+    lineHeight: 20px
+    letterSpacing: 0px
+  body-md:
+    fontFamily: "Instrument Sans"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0px
+  body-sm:
+    fontFamily: "Instrument Sans"
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 18px
+    letterSpacing: 0px
+  label-lg:
+    fontFamily: "Instrument Sans"
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 18px
+    letterSpacing: 0.1px
+  label-md:
+    fontFamily: "Instrument Sans"
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 16px
+    letterSpacing: 0.2px
+  label-sm:
+    fontFamily: "Instrument Sans"
+    fontSize: 11px
+    fontWeight: 600
+    lineHeight: 14px
+    letterSpacing: 0.2px
+  mono-sm:
+    fontFamily: "Spline Sans Mono"
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0px
+```
 
-### Borders & Dividers
+## Layout & Spacing
 
-| Token | Value | Usage |
-| :--- | :--- | :--- |
-| `--border` | `#e9e7e2` | Default card, input, and container borders |
-| `--border-strong` | `#dad7d0` | Emphasized borders, secondary button outlines |
-| `--divider` | `#f0eeea` | Subtle row separators and hairlines |
+Antarmuka mengikuti ritme **4pt/8pt spatial grid** dengan padding halaman konsisten (`16px` mobile, `24px` desktop) dan jarak antar section `24px`.
 
-### Text Hierarchy
+```yaml
+spacing:
+  gutter-xs: 4px
+  gutter-sm: 8px
+  gutter-md: 12px
+  gutter-lg: 16px
+  gutter-xl: 20px
+  section: 24px
+  page-margin: 20px
+```
 
-| Token | Value | Usage |
-| :--- | :--- | :--- |
-| `--text` | `#1d1c1a` | Primary headings and body copy |
-| `--text-2` | `#57544e` | Secondary copy, metadata |
-| `--text-3` | `#6b6760` | Muted labels, section headers |
-| `--text-4` | `#8c8880` | Placeholders, disabled text, faint hints |
-| `--text-inv` | `#ffffff` | Text on high-contrast/inverted surfaces |
+## Elevation & Depth
 
-### Accent System
+Menggunakan **Ambient Shadows** lembut yang dipadukan dengan border hairline `#E2E8F0` pada kartu `#FFFFFF` di atas kanvas `#F8FAFC`.
 
-- `--acc-l` / `--accent`: `#4b5bd6` (default indigo)
-- `--on-accent`: `#ffffff`
-- `--accent-soft`: `color-mix(in srgb, var(--accent) 10%, transparent)`
-- `--accent-line`: `color-mix(in srgb, var(--accent) 38%, transparent)`
+## Shapes
 
-Varian opsional melalui `data-accent`: `blue` (`#2f6cd4`), `violet` (`#7348cc`), `teal` (`#1a7f7a`), `rose` (`#b93d68`), `graphite` (`#34332f`).
+Kartu dan kontainer menggunakan sudut membulat yang konsisten: `16px` (`lg`) untuk modal dan kartu besar, `12px` (`DEFAULT`) untuk kartu dan panel, `10px` (`sm`) untuk tombol dan input, `6px` (`xs`) untuk badge status terstruktur, dan `9999px` (`full`) untuk progress bar.
 
-### Semantic & Status Colors
+```yaml
+rounded:
+  sm: 6px
+  DEFAULT: 10px
+  md: 12px
+  lg: 16px
+  xl: 20px
+  full: 9999px
+```
 
-| Token | Value | Meaning |
-| :--- | :--- | :--- |
-| `--green` | `#25754b` | Berjalan Sesuai Jadwal / Selesai / Sesuai |
-| `--amber` | `#8f5e0e` | Terlambat (*Overdue*) |
-| `--red` | `#b23c30` | Terdeteksi Anomali / Tidak Sesuai |
-| `--blue` | `#3570c4` | Info / Links |
-| `--violet` | `#7652c2` | Secondary chart series |
-| `--teal` | `#1e8580` | Category accent |
-| `--rose` | `#bc4270` | Category accent |
-| `--orange` | `#c0612b` | Category accent |
-| `--gray` | `#8a867e` | Neutral |
+## Motion & Micro-interaction
 
-### Elevation & Shadows
+Interaksi responsif dan cepat: transisi state (hover/active/tab) selesai dalam `120ms ease-out`, sedangkan masuknya permukaan baru (halaman/modal/drawer) menggunakan `220ms cubic-bezier(0.2, 0, 0, 1)` tanpa animasi looping dekoratif.
 
-- `--shadow-sm`: `0 1px 2px rgba(28, 25, 20, 0.05)`
-- `--shadow-card`: `0 1px 2px rgba(28, 25, 20, 0.04), 0 0 0 1px var(--border)`
-- `--shadow-pop`: `0 8px 24px rgba(28, 25, 20, 0.1), 0 0 0 1px var(--border)`
-- `--shadow-drag`: `0 14px 32px rgba(28, 25, 20, 0.14), 0 0 0 1px var(--border-strong)`
+```yaml
+motion:
+  state-change:
+    duration: 120ms
+    delay: 0ms
+    timingFunction: ease-out
+  surface-enter:
+    duration: 220ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+```
 
----
+## Voice & UI Guardrails
 
-## 3. Typography & Scale
-
-- **Primary Sans (`--font`)**: `'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif`
-- **Monospace (`--mono`)**: `'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`
-
-| Token | Size | Usage |
-| :--- | :--- | :--- |
-| `--fs-2xl` | `23px` | Page titles |
-| `--fs-xl` | `19px` | Section headings |
-| `--fs-lg` | `16px` | Card titles |
-| `--fs-md` | `14.5px` | Emphasized body |
-| `--fs` | `13.5px` | Default body & table text |
-| `--fs-sm` | `12.5px` | Controls, filter inputs, secondary metadata |
-| `--fs-xs` | `12px` | Badges, captions |
-| `--fs-2xs` | `11px` | Uppercase section micro-labels |
-
----
-
-## 4. Component Primitives (`src/index.css`)
-
-- **`.card`**: Surface `#ffffff` dengan radius `--r` (`8px`) dan `--shadow-card`.
-- **`.btn`**: Tinggi terstandar (`btn-sm`: `28px`, `btn-md`: `32px`, `btn-lg`: `36px`) dengan varian `.btn-primary`, `.btn-secondary`, `.btn-ghost`, dan `.btn-danger`.
-- **`.font-mono-data`**: Mengaktifkan `--mono` dan `font-variant-numeric: tabular-nums`.
-- **Leaflet GIS**: `.leaflet-tile-pane` menggunakan filter `saturate(0.78) contrast(0.96) brightness(1.02)` agar peta OpenStreetMap menyatu dengan kanvas hangat `#fbfaf8`.
+- **Bahasa:** Bahasa Indonesia yang jelas, objektif, dan berorientasi data publik.
+- **Label Tombol:** Frasa kata kerja langsung (*Buka Peta*, *Salin Tautan*, *Ekspor CSV*, *Kirim Laporan*).
+- **Angka & Tanggal:** Format `tabular-nums` menggunakan `Spline Sans Mono` untuk nominal rupiah, persentase, dan koordinat.
+- **Larangan Dot Pill & Sparkle Badge:** Status proyek wajib menggunakan badge terstruktur dengan label dan ikon semantik resmi; dilarang menggunakan dot pill berkedip atau badge kilau/AI dekoratif.

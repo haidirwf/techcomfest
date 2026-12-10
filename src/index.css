@@ -6,78 +6,79 @@
   color-scheme: light;
 
   /* Surfaces & Backgrounds */
-  --bg: #fbfaf8;
-  --bg-side: #f4f3f0;
-  --surface: #ffffff;
-  --surface-2: #f6f5f2;
-  --surface-3: #eeede9;
-  --sunken: #f7f6f3;
-  --overlay: rgba(24, 22, 19, 0.28);
+  --bg: #F8FAFC;
+  --bg-side: #F1F5F9;
+  --surface: #FFFFFF;
+  --surface-2: #F1F5F9;
+  --surface-3: #E2E8F0;
+  --sunken: #F1F5F9;
+  --overlay: rgba(11, 28, 48, 0.32);
 
   /* Borders & Dividers */
-  --border: #e9e7e2;
-  --border-strong: #dad7d0;
-  --divider: #f0eeea;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --divider: #E2E8F0;
 
   /* Text Hierarchy */
-  --text: #1d1c1a;
-  --text-2: #57544e;
-  --text-3: #6b6760;
-  --text-4: #8c8880;
-  --text-inv: #ffffff;
+  --text: #0B1C30;
+  --text-2: #505F76;
+  --text-3: #64748B;
+  --text-4: #8292AA;
+  --text-inv: #FFFFFF;
 
-  /* Accent System */
-  --acc-l: #4b5bd6;
+  /* Accent System (Royal Blue) */
+  --acc-l: #2563EB;
   --accent: var(--acc-l);
-  --on-accent: #ffffff;
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
-  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
+  --on-accent: #FFFFFF;
+  --accent-soft: #EEF0FF;
+  --accent-line: color-mix(in srgb, var(--accent) 35%, transparent);
 
   /* Semantic & Status Colors */
-  --green: #25754b;
-  --amber: #8f5e0e;
-  --red: #b23c30;
-  --blue: #3570c4;
-  --violet: #7652c2;
-  --teal: #1e8580;
-  --rose: #bc4270;
-  --orange: #c0612b;
-  --gray: #8a867e;
+  --green: #0D9488;
+  --amber: #B45309;
+  --red: #BA1A1A;
+  --blue: #2563EB;
+  --violet: #6D28D9;
+  --teal: #0D9488;
+  --rose: #BE185D;
+  --orange: #C2410C;
+  --gray: #8292AA;
 
-  --st-backlog: #a29e96;
-  --st-todo: #7c7870;
-  --st-progress: #c88a14;
-  --st-review: #7652c2;
-  --st-done: #2e8456;
+  --st-backlog: #8292AA;
+  --st-todo: #505F76;
+  --st-progress: #F59E0B;
+  --st-review: #6D28D9;
+  --st-done: #0D9488;
 
-  /* Elevation & Shadows */
-  --shadow-sm: 0 1px 2px rgba(28, 25, 20, 0.05);
-  --shadow-card: 0 1px 2px rgba(28, 25, 20, 0.04), 0 0 0 1px var(--border);
-  --shadow-pop: 0 8px 24px rgba(28, 25, 20, 0.1), 0 0 0 1px var(--border);
-  --shadow-drag: 0 14px 32px rgba(28, 25, 20, 0.14), 0 0 0 1px var(--border-strong);
+  /* Elevation & Shadows (Ambient) */
+  --shadow-sm: 0 1px 2px rgba(11, 28, 48, 0.05);
+  --shadow-card: 0 1px 3px rgba(11, 28, 48, 0.05), 0 0 0 1px var(--border);
+  --shadow-pop: 0 10px 28px rgba(11, 28, 48, 0.1), 0 0 0 1px var(--border);
+  --shadow-drag: 0 16px 36px rgba(11, 28, 48, 0.14), 0 0 0 1px var(--border-strong);
 }
 
 /* Swappable Accent Variants */
 [data-accent="blue"] {
-  --acc-l: #2f6cd4;
+  --acc-l: #2563EB;
 }
 [data-accent="violet"] {
-  --acc-l: #7348cc;
+  --acc-l: #6D28D9;
 }
 [data-accent="teal"] {
-  --acc-l: #1a7f7a;
+  --acc-l: #0D9488;
 }
 [data-accent="rose"] {
-  --acc-l: #b93d68;
+  --acc-l: #BE185D;
 }
 [data-accent="graphite"] {
-  --acc-l: #34332f;
+  --acc-l: #0B1C30;
 }
 
 :root {
   /* Typography */
-  --font: 'Geist', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Mulish', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Instrument Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Type Scale */
   --fs-2xl: 23px;
@@ -101,11 +102,11 @@
   --s-12: 48px;
 
   /* Border Radius */
-  --r-xs: 4px;
-  --r-sm: 6px;
-  --r: 8px;
-  --r-lg: 10px;
-  --r-full: 999px;
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r: 12px;
+  --r-lg: 16px;
+  --r-full: 9999px;
 
   /* Layout & Density */
   --side-w: 252px;
@@ -122,10 +123,11 @@
   --h-lg: 36px;
 
   /* Motion & Transitions */
-  --dur: 140ms;
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur: 120ms;
+  --dur-enter: 220ms;
+  --ease: ease-out;
+  --spring: cubic-bezier(0.2, 0, 0, 1);
+  --ease-drawer: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {
@@ -138,6 +140,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 
   ::selection {
@@ -405,21 +413,21 @@
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp var(--dur) var(--ease) both;
+  animation: fadeInUp var(--dur-enter) var(--ease-drawer) both;
 }
 
 .animate-drawer-in {
-  animation: drawerInBottom 240ms var(--ease-drawer) both;
+  animation: drawerInBottom var(--dur-enter) var(--ease-drawer) both;
 }
 
 @media (min-width: 768px) {
   .animate-drawer-in {
-    animation: drawerInRight 240ms var(--ease-drawer) both;
+    animation: drawerInRight var(--dur-enter) var(--ease-drawer) both;
   }
 }
 
 .animate-modal-in {
-  animation: modalIn 180ms var(--ease) both;
+  animation: modalIn var(--dur-enter) var(--ease-drawer) both;
 }
 
 .animate-fade-in {
