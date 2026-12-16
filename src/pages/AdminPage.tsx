@@ -99,7 +99,7 @@ export function AdminPage() {
   const [session, setSession] = useState<{ email: string } | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [email, setEmail] = useState('admin@semarangkota.go.id');
-  const [password, setPassword] = useState('ruangpantau2027');
+  const [password, setPassword] = useState('siswa123');
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -278,7 +278,7 @@ export function AdminPage() {
               type="button"
               onClick={() => {
                 setEmail('admin@semarangkota.go.id');
-                setPassword('ruangpantau2027');
+                setPassword('siswa123');
                 setAuthError(null);
               }}
               className="btn btn-secondary btn-md w-full"
