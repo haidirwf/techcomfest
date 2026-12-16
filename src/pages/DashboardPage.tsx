@@ -552,7 +552,7 @@ export function DashboardPage() {
           </aside>
 
           {/* Right Map Canvas */}
-          <div className="relative h-[420px] min-w-0 flex-1 lg:h-full">
+          <div className="relative h-[420px] w-full shrink-0 lg:h-full lg:min-w-0 lg:flex-1 lg:shrink">
             <MapContainer
               center={[-7.028, 110.425]}
               zoom={12}

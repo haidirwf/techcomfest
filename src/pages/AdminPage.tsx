@@ -273,6 +273,18 @@ export function AdminPage() {
             <button type="submit" className="btn btn-primary btn-lg w-full">
               Masuk ke Dashboard Admin
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('admin@semarangkota.go.id');
+                setPassword('ruangpantau2027');
+                setAuthError(null);
+              }}
+              className="btn btn-secondary btn-md w-full"
+            >
+              Isi Akun Demo
+            </button>
           </form>
         </div>
       </main>
