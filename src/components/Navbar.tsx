@@ -1,9 +1,15 @@
-import { GitCompare, MapPin, ShieldCheck } from 'lucide-react';
+import { GitCompare, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 export function Navbar() {
   const { pathname } = useLocation();
   const isLanding = pathname === '/';
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   const navItems = [
     { to: '/peta', label: 'Peta Infrastruktur', icon: MapPin },
@@ -29,7 +35,49 @@ export function Navbar() {
         </Link>
 
         {!isLanding && (
-          <nav className="flex items-center gap-1">
+          <>
+            <nav className="hidden items-center gap-1 md:flex">
+              {navItems.map((item) => {
+                const active =
+                  item.to === '/'
+                    ? pathname === '/'
+                    : item.to === '/peta'
+                      ? pathname === '/peta' || pathname.startsWith('/project/')
+                      : pathname.startsWith(item.to);
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`inline-flex h-[30px] items-center gap-1.5 rounded-[var(--r-sm)] px-2.5 text-[12.5px] font-medium transition-colors ${
+                      active
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              aria-expanded={mobileOpen}
+              className="btn btn-ghost h-8 w-8 shrink-0 p-0 md:hidden"
+            >
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </>
+        )}
+      </div>
+
+      {!isLanding && mobileOpen && (
+        <nav className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 md:hidden">
+          <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const active =
                 item.to === '/'
@@ -42,20 +90,21 @@ export function Navbar() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`inline-flex h-[30px] items-center gap-1.5 rounded-[var(--r-sm)] px-2.5 text-[12.5px] font-medium transition-colors ${
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex h-9 items-center gap-2.5 rounded-[var(--r-sm)] px-3 text-[13px] font-medium transition-colors ${
                     active
                       ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                       : 'text-[var(--text-2)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden md:inline">{item.label}</span>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
-          </nav>
-        )}
-      </div>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
