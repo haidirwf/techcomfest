@@ -189,7 +189,7 @@ export function ComparePage() {
   return (
     <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
       {/* Header & Region Selectors */}
-      <section className="card relative overflow-hidden p-6 sm:p-8">
+      <section className="card relative overflow-hidden p-5 sm:p-8">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -212,15 +212,15 @@ export function ComparePage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3">
-            <div>
+          <div className="flex w-full flex-col gap-2.5 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end sm:gap-3">
+            <div className="w-full sm:w-auto">
               <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                 Wilayah A
               </label>
               <select
                 value={effectiveA}
                 onChange={(e) => setRegionAId(e.target.value)}
-                className="h-[34px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                className="h-[34px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none sm:w-auto"
               >
                 {regions.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -230,16 +230,18 @@ export function ComparePage() {
               </select>
             </div>
 
-            <span className="mt-5 text-[12px] font-medium text-[var(--text-3)]">vs</span>
+            <span className="hidden pb-2 text-[12px] font-medium text-[var(--text-3)] sm:inline">
+              vs
+            </span>
 
-            <div>
+            <div className="w-full sm:w-auto">
               <label className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                 Wilayah B
               </label>
               <select
                 value={effectiveB}
                 onChange={(e) => setRegionBId(e.target.value)}
-                className="h-[34px] rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                className="h-[34px] w-full rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] px-3 text-[13.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none sm:w-auto"
               >
                 {regions.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -249,7 +251,7 @@ export function ComparePage() {
               </select>
             </div>
 
-            <div className="mt-4 flex items-center gap-1.5 sm:mt-5">
+            <div className="flex items-center gap-1.5 pt-1 sm:pt-0">
               <button
                 type="button"
                 onClick={handleExportCompareCsv}
@@ -346,7 +348,7 @@ export function ComparePage() {
 
       {/* Recharts Visualizations */}
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="card p-6">
+        <div className="card min-w-0 p-5 sm:p-6">
           <h3 className="text-[16px] font-semibold text-[var(--text)]">
             Alokasi Anggaran per Kategori (Miliar Rp)
           </h3>
@@ -377,7 +379,7 @@ export function ComparePage() {
           </div>
         </div>
 
-        <div className="card p-6">
+        <div className="card min-w-0 p-5 sm:p-6">
           <h3 className="text-[16px] font-semibold text-[var(--text)]">
             Rata-rata Gap Serapan Dana vs Progres Fisik (%)
           </h3>
@@ -412,7 +414,7 @@ export function ComparePage() {
       {/* Project Lists per Region */}
       <section className="mt-6 grid gap-6 md:grid-cols-2">
         {[metricsA, metricsB].map((regionData, idx) => (
-          <div key={`${regionData.regionName}-${idx}`} className="card p-6">
+          <div key={`${regionData.regionName}-${idx}`} className="card min-w-0 p-5 sm:p-6">
             <h3 className="text-[16px] font-semibold text-[var(--text)]">
               Daftar Proyek Kec. {regionData.regionName}
             </h3>
@@ -421,7 +423,7 @@ export function ComparePage() {
                 <Link
                   key={proj.id}
                   to={`/project/${proj.id}`}
-                  className="flex items-center justify-between gap-3 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3.5 transition-colors hover:bg-[var(--surface-2)]"
+                  className="flex flex-col gap-2.5 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3.5 transition-colors hover:bg-[var(--surface-2)] sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-[13.5px] font-medium text-[var(--text)]">
@@ -432,7 +434,7 @@ export function ComparePage() {
                       {proj.physical_progress_pct}%
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
                     <StatusBadge status={proj.computed_status} />
                     <ArrowRight className="h-4 w-4 text-[var(--text-3)]" />
                   </div>
