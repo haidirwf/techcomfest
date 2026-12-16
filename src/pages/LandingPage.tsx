@@ -401,8 +401,8 @@ export function LandingPage() {
       </section>
 
       {/* Minimal Closing Band */}
-      <section className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[var(--border)] pt-10 sm:flex-row sm:items-center">
-        <div>
+      <section className="mt-12 flex flex-col items-stretch justify-between gap-4 border-t border-[var(--border)] pt-8 sm:mt-16 sm:flex-row sm:items-center sm:pt-10">
+        <div className="min-w-0">
           <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-[var(--text)]">
             Mulai pantau proyek di sekitar Anda
           </h2>
@@ -411,7 +411,7 @@ export function LandingPage() {
             kecamatan Kota Semarang.
           </p>
         </div>
-        <Link to="/peta" className="btn btn-primary btn-lg shrink-0">
+        <Link to="/peta" className="btn btn-primary btn-lg w-full shrink-0 justify-center sm:w-auto">
           <span>Buka RuangPantau</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
