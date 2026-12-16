@@ -110,9 +110,9 @@ export function CommandPalette() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Tutup pencarian"
-            className="btn btn-ghost btn-xs w-[22px] px-0"
+            className="btn btn-ghost h-7 w-7 shrink-0 p-0"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 

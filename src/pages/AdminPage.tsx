@@ -573,7 +573,7 @@ export function AdminPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Tutup modal"
-                className="btn btn-ghost btn-sm w-[28px] px-0"
+                className="btn btn-ghost h-8 w-8 shrink-0 p-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -861,7 +861,7 @@ export function AdminPage() {
               type="button"
               onClick={() => setLightboxUrl(null)}
               aria-label="Tutup foto"
-              className="btn btn-secondary btn-sm absolute right-3 top-3 z-10 w-[28px] px-0"
+              className="btn btn-secondary absolute right-3 top-3 z-10 h-8 w-8 shrink-0 p-0"
             >
               <X className="h-4 w-4" />
             </button>
