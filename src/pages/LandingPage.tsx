@@ -113,7 +113,7 @@ export function LandingPage() {
       {/* Centered Editorial Hero */}
       <section className="mx-auto max-w-3xl text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
-          Kota Semarang • Sistem Akuntabilitas Infrastruktur
+          Sistem Akuntabilitas Infrastruktur
         </p>
 
         <h1 className="mt-3 text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text)] sm:text-[48px]">
@@ -408,7 +408,7 @@ export function LandingPage() {
           </h2>
           <p className="mt-1 text-[13.5px] text-[var(--text-2)]">
             Buka peta interaktif untuk memeriksa realisasi anggaran di {metrics.totalRegions}{' '}
-            kecamatan Kota Semarang.
+            kecamatan.
           </p>
         </div>
         <Link to="/peta" className="btn btn-primary btn-lg w-full shrink-0 justify-center sm:w-auto">
