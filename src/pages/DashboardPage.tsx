@@ -201,8 +201,15 @@ export function DashboardPage() {
     <main className="animate-fade-in-up mx-auto flex max-w-[1440px] flex-col px-4 py-4 sm:px-6 sm:py-5 lg:h-[calc(100vh-3rem)] lg:overflow-hidden">
       {/* Header & Filter Card */}
       <section className="card overflow-hidden">
-        <div className="border-b border-[var(--divider)] p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="relative overflow-hidden border-b border-[var(--divider)] p-5 sm:p-6">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at top right, var(--accent-soft), transparent 60%)',
+            }}
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-[19px] font-semibold leading-tight tracking-[-0.02em] text-[var(--text)] sm:text-[22px]">
                 Peta Infrastruktur
