@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
@@ -532,12 +533,13 @@ export function AdminPage() {
       </section>
 
       {/* Add / Edit Project Modal */}
-      {modalOpen && (
-        <div
-          className="animate-fade-in fixed inset-0 z-[1100] flex items-center justify-center p-4 backdrop-blur-sm"
-          style={{ backgroundColor: 'var(--overlay)' }}
-          onClick={() => setModalOpen(false)}
-        >
+      {modalOpen &&
+        createPortal(
+          <div
+            className="animate-fade-in fixed inset-0 z-[1100] flex items-center justify-center p-4 backdrop-blur-sm"
+            style={{ backgroundColor: 'var(--overlay)' }}
+            onClick={() => setModalOpen(false)}
+          >
           <div
             className="animate-modal-in flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-pop)]"
             onClick={(e) => e.stopPropagation()}
@@ -819,15 +821,17 @@ export function AdminPage() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
-      {lightboxUrl && (
-        <div
-          className="animate-fade-in fixed inset-0 z-[1200] flex items-center justify-center p-4 backdrop-blur-sm"
-          style={{ backgroundColor: 'var(--overlay)' }}
-          onClick={() => setLightboxUrl(null)}
-        >
+      {lightboxUrl &&
+        createPortal(
+          <div
+            className="animate-fade-in fixed inset-0 z-[1200] flex items-center justify-center p-4 backdrop-blur-sm"
+            style={{ backgroundColor: 'var(--overlay)' }}
+            onClick={() => setLightboxUrl(null)}
+          >
           <div
             className="animate-modal-in relative max-h-[88vh] max-w-3xl overflow-hidden rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--surface)] p-2 shadow-[var(--shadow-pop)]"
             onClick={(e) => e.stopPropagation()}
@@ -846,8 +850,9 @@ export function AdminPage() {
               className="max-h-[82vh] w-auto rounded-[var(--r)] object-contain"
             />
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </main>
   );
 }
