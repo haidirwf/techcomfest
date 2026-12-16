@@ -299,7 +299,7 @@ export function AdminPage() {
   return (
     <main className="animate-fade-in-up mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
       {/* Admin Header */}
-      <section className="card relative overflow-hidden p-6 sm:p-8">
+      <section className="card relative overflow-hidden p-5 sm:p-8">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -308,10 +308,10 @@ export function AdminPage() {
           }}
         />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--green)]">
-              <ShieldCheck className="h-4 w-4" />
-              <span className="font-mono-data">{session.email}</span>
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full items-center gap-2 text-[12px] font-medium text-[var(--green)]">
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <span className="font-mono-data truncate">{session.email}</span>
             </div>
             <h1 className="mt-2 text-[23px] font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[28px]">
               Manajemen Proyek &amp; Moderasi Audit
@@ -486,13 +486,13 @@ export function AdminPage() {
             return (
               <div
                 key={audit.id}
-                className="flex gap-3.5 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-4"
+                className="flex flex-col gap-3 rounded-[var(--r)] border border-[var(--border)] bg-[var(--sunken)] p-3.5 sm:flex-row sm:gap-3.5 sm:p-4"
               >
                 {audit.photo_url ? (
                   <button
                     type="button"
                     onClick={() => setLightboxUrl(audit.photo_url)}
-                    className="group relative h-20 w-24 shrink-0 overflow-hidden rounded-[var(--r-sm)]"
+                    className="group relative h-36 w-full shrink-0 overflow-hidden rounded-[var(--r-sm)] sm:h-20 sm:w-24"
                     title="Klik untuk memperbesar foto"
                   >
                     <img
@@ -502,12 +502,12 @@ export function AdminPage() {
                     />
                   </button>
                 ) : (
-                  <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-[var(--r-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] text-[11px] text-[var(--text-3)]">
+                  <div className="flex h-20 w-full shrink-0 items-center justify-center rounded-[var(--r-sm)] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] text-[11px] text-[var(--text-3)] sm:w-24">
                     Tanpa foto
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="truncate text-[12.5px] font-semibold text-[var(--text)]">
                       {audit.reporter_name}
                     </span>
@@ -580,7 +580,7 @@ export function AdminPage() {
             </div>
 
             <form onSubmit={handleSave} className="flex min-h-0 flex-1 flex-col">
-              <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
@@ -792,7 +792,7 @@ export function AdminPage() {
 
                 {/* Interactive Coordinate Picker Map */}
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between text-[12px] text-[var(--text-2)]">
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[12px] text-[var(--text-2)]">
                     <span>Klik peta untuk menentukan titik koordinat lokasi proyek</span>
                     <span className="font-mono-data font-medium text-[var(--text)]">
                       {form.lat}, {form.lng}
