@@ -457,8 +457,8 @@ export function DashboardPage() {
         </section>
       ) : (
         <section className="card mt-4 flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-          {/* Left Project Sidebar (Desktop split-view; on mobile use Daftar toggle) */}
-          <aside className="hidden flex-col border-b border-[var(--border)] bg-[var(--surface)] lg:flex lg:w-[360px] lg:shrink-0 lg:border-b-0 lg:border-r xl:w-[376px]">
+          {/* Left Project Sidebar (Desktop) / Bottom Horizontal Carousel (Mobile) */}
+          <aside className="order-2 flex flex-col border-t border-[var(--border)] bg-[var(--surface)] lg:order-1 lg:w-[360px] lg:shrink-0 lg:border-b-0 lg:border-r lg:border-t-0 xl:w-[376px]">
             <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-side)] px-4 py-2.5 sm:px-5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                 Daftar Proyek ({filteredProjects.length})
@@ -474,7 +474,7 @@ export function DashboardPage() {
               )}
             </div>
 
-            <div className="flex-1 divide-y divide-[var(--divider)] overflow-y-auto">
+            <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto p-3 lg:block lg:flex-1 lg:divide-y lg:divide-[var(--divider)] lg:overflow-y-auto lg:overflow-x-hidden lg:p-0">
               {filteredProjects.map((project) => {
                 const isSelected = project.id === selectedId;
                 const statusMeta = getStatusMeta(project.computed_status);
@@ -490,10 +490,10 @@ export function DashboardPage() {
                         setSelectedId(project.id);
                       }
                     }}
-                    className={`cursor-pointer border-l-2 px-4 py-3.5 transition-colors sm:px-5 ${
+                    className={`w-[280px] shrink-0 snap-start cursor-pointer rounded-[var(--r)] border p-3.5 transition-colors lg:w-auto lg:rounded-none lg:border-0 lg:border-l-2 lg:px-5 lg:py-3.5 ${
                       isSelected
-                        ? 'border-l-[var(--accent)] bg-[var(--accent-soft)]'
-                        : 'border-l-transparent hover:bg-[var(--surface-2)]'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] lg:border-l-[var(--accent)]'
+                        : 'border-[var(--border)] bg-[var(--sunken)] hover:bg-[var(--surface-2)] lg:border-l-transparent lg:bg-transparent'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -551,8 +551,8 @@ export function DashboardPage() {
             </div>
           </aside>
 
-          {/* Right Map Canvas */}
-          <div className="relative h-[420px] w-full shrink-0 lg:h-full lg:min-w-0 lg:flex-1 lg:shrink">
+          {/* Right Map Canvas (Top on Mobile) */}
+          <div className="relative order-1 h-[400px] w-full shrink-0 lg:order-2 lg:h-full lg:min-w-0 lg:flex-1 lg:shrink">
             <MapContainer
               center={[-7.028, 110.425]}
               zoom={12}
