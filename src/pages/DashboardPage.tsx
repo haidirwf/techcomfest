@@ -457,8 +457,8 @@ export function DashboardPage() {
         </section>
       ) : (
         <section className="card mt-4 flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
-          {/* Left Project Sidebar */}
-          <aside className="flex max-h-[340px] flex-col border-b border-[var(--border)] bg-[var(--surface)] lg:max-h-none lg:w-[360px] lg:shrink-0 lg:border-b-0 lg:border-r xl:w-[376px]">
+          {/* Left Project Sidebar (Desktop split-view; on mobile use Daftar toggle) */}
+          <aside className="hidden flex-col border-b border-[var(--border)] bg-[var(--surface)] lg:flex lg:w-[360px] lg:shrink-0 lg:border-b-0 lg:border-r xl:w-[376px]">
             <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg-side)] px-4 py-2.5 sm:px-5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                 Daftar Proyek ({filteredProjects.length})
