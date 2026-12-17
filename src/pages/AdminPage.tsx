@@ -426,7 +426,7 @@ export function AdminPage() {
                     </p>
                   </td>
                   <td className="py-3 pr-4 text-[12.5px] text-[var(--text-2)]">
-                    Kec. {p.region_name}
+                    {p.region_name}
                   </td>
                   <td className="font-mono-data py-3 pr-4 text-[12.5px] text-[var(--text)]">
                     {formatRupiah(p.budget_rp, true)}
@@ -598,7 +598,7 @@ export function AdminPage() {
 
                   <div>
                     <label className="mb-1 block text-[12px] font-medium text-[var(--text-2)]">
-                      Kecamatan
+                      Wilayah
                     </label>
                     <div className="relative">
                       <select
@@ -618,7 +618,7 @@ export function AdminPage() {
                       >
                         {regions.map((r) => (
                           <option key={r.id} value={r.id}>
-                            Kec. {r.name}
+                            {r.name}
                           </option>
                         ))}
                       </select>

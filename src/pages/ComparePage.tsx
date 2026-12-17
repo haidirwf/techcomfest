@@ -111,8 +111,8 @@ export function ComparePage() {
       `ruangpantau-komparasi-${metricsA.regionName}-vs-${metricsB.regionName}.csv`,
       [
         'Metrik',
-        `Kec. ${metricsA.regionName}`,
-        `Kec. ${metricsB.regionName}`,
+        metricsA.regionName,
+        metricsB.regionName,
       ],
       [
         ['Total Anggaran (Rp)', metricsA.totalBudget, metricsB.totalBudget],
@@ -166,12 +166,12 @@ export function ComparePage() {
   const progressGapData = useMemo(() => {
     return [
       {
-        region: `Kec. ${metricsA.regionName}`,
+        region: metricsA.regionName,
         'Serapan Anggaran (%)': metricsA.avgBudgetPct,
         'Progres Fisik (%)': metricsA.avgPhysicalPct,
       },
       {
-        region: `Kec. ${metricsB.regionName}`,
+        region: metricsB.regionName,
         'Serapan Anggaran (%)': metricsB.avgBudgetPct,
         'Progres Fisik (%)': metricsB.avgPhysicalPct,
       },
@@ -201,7 +201,7 @@ export function ComparePage() {
           <div>
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
               <GitCompare className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>Komparasi Spasial Antar Kecamatan</span>
+              <span>Komparasi Spasial Antar Wilayah</span>
             </div>
             <h1 className="mt-2 text-[23px] font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[28px]">
               Efisiensi Anggaran &amp; Realisasi Wilayah
@@ -224,7 +224,7 @@ export function ComparePage() {
               >
                 {regions.map((r) => (
                   <option key={r.id} value={r.id}>
-                    Kec. {r.name}
+                    {r.name}
                   </option>
                 ))}
               </select>
@@ -245,7 +245,7 @@ export function ComparePage() {
               >
                 {regions.map((r) => (
                   <option key={r.id} value={r.id}>
-                    Kec. {r.name}
+                    {r.name}
                   </option>
                 ))}
               </select>
@@ -292,7 +292,7 @@ export function ComparePage() {
                   {label}
                 </span>
                 <h2 className="mt-0.5 text-[19px] font-semibold text-[var(--text)]">
-                  Kec. {data.regionName}
+                  {data.regionName}
                 </h2>
               </div>
               <span
@@ -416,7 +416,7 @@ export function ComparePage() {
         {[metricsA, metricsB].map((regionData, idx) => (
           <div key={`${regionData.regionName}-${idx}`} className="card min-w-0 p-5 sm:p-6">
             <h3 className="text-[16px] font-semibold text-[var(--text)]">
-              Daftar Proyek Kec. {regionData.regionName}
+              Daftar Proyek {regionData.regionName}
             </h3>
             <div className="mt-4 space-y-2.5">
               {regionData.projects.map((proj) => (

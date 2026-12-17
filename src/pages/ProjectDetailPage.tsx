@@ -225,7 +225,7 @@ export function ProjectDetailPage() {
               {project.title}
             </h1>
             <p className="mt-1.5 text-[13.5px] text-[var(--text-2)]">
-              Kecamatan {project.region_name} • Sumber Dana: {project.funding_source}
+              {project.region_name} • Sumber Dana: {project.funding_source}
             </p>
           </div>
 

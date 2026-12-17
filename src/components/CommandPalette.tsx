@@ -145,7 +145,7 @@ export function CommandPalette() {
           {filteredRegions.length > 0 && (
             <div className="mb-2">
               <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
-                Bandingkan Kecamatan
+                Bandingkan Wilayah
               </div>
               {filteredRegions.map((reg) => (
                 <button
@@ -156,7 +156,7 @@ export function CommandPalette() {
                 >
                   <span className="flex items-center gap-2.5">
                     <GitCompare className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    <span>Komparasi Kec. {reg.name}</span>
+                    <span>Komparasi {reg.name}</span>
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-[var(--text-4)]" />
                 </button>
@@ -181,7 +181,7 @@ export function CommandPalette() {
                       {p.title}
                     </div>
                     <div className="font-mono-data text-[11.5px] text-[var(--text-3)]">
-                      {p.id} • Kec. {p.region_name} • {formatRupiah(p.budget_rp, true)}
+                      {p.id} • {p.region_name} • {formatRupiah(p.budget_rp, true)}
                     </div>
                   </div>
                   <StatusBadge status={p.computed_status} />

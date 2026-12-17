@@ -129,7 +129,7 @@ export function DashboardPage() {
       [
         'ID',
         'Judul Proyek',
-        'Kecamatan',
+        'Wilayah',
         'Kategori',
         'Tahun Anggaran',
         'Kontraktor',
@@ -215,7 +215,7 @@ export function DashboardPage() {
                 Peta Infrastruktur
               </h1>
               <p className="mt-1 text-[12.5px] text-[var(--text-3)]">
-                Sebaran proyek &amp; pemantauan realisasi anggaran Kota Semarang
+                Sebaran proyek &amp; pemantauan realisasi anggaran Pulau Jawa
               </p>
             </div>
 
@@ -324,13 +324,13 @@ export function DashboardPage() {
             <select
               value={regionFilter}
               onChange={(e) => setRegionFilter(e.target.value)}
-              aria-label="Filter Kecamatan"
+              aria-label="Filter Wilayah"
               className="h-[30px] appearance-none rounded-[var(--r-sm)] border border-[var(--border)] bg-[var(--surface)] pl-2.5 pr-7 text-[12.5px] text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
             >
-              <option value="all">Semua Kecamatan</option>
+              <option value="all">Semua Wilayah</option>
               {regions.map((r) => (
                 <option key={r.id} value={r.id}>
-                  Kec. {r.name}
+                  {r.name}
                 </option>
               ))}
             </select>
@@ -391,7 +391,7 @@ export function DashboardPage() {
       {/* Main Workspace */}
       {loading ? (
         <div className="card mt-6 flex h-72 items-center justify-center text-[13.5px] text-[var(--text-2)]">
-          Memuat data spasial Kota Semarang...
+          Memuat data spasial infrastruktur...
         </div>
       ) : viewMode === 'list' ? (
         <section className="card mt-4 min-h-0 flex-1 overflow-y-auto">
@@ -414,7 +414,7 @@ export function DashboardPage() {
                 </p>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-2)]">
                   <span>
-                    Kec. {project.region_name} • {project.category}
+                    {project.region_name} • {project.category}
                   </span>
                   <span className="font-mono-data font-medium text-[var(--text)]">
                     {formatRupiah(project.budget_rp, true)}
@@ -438,7 +438,7 @@ export function DashboardPage() {
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--sunken)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">
                   <th className="px-4 py-2.5">Proyek</th>
-                  <th className="px-4 py-2.5">Kecamatan</th>
+                  <th className="px-4 py-2.5">Wilayah</th>
                   <th className="px-4 py-2.5 text-right">Nilai Kontrak</th>
                   <th className="px-4 py-2.5 text-right">Serapan / Fisik</th>
                   <th className="px-4 py-2.5">Status</th>
@@ -460,7 +460,7 @@ export function DashboardPage() {
                       </p>
                     </td>
                     <td className="px-4 py-3 text-[12.5px] text-[var(--text-2)]">
-                      Kec. {project.region_name}
+                      {project.region_name}
                     </td>
                     <td className="font-mono-data px-4 py-3 text-right text-[12.5px] font-medium text-[var(--text)]">
                       {formatRupiah(project.budget_rp, true)}
@@ -546,7 +546,7 @@ export function DashboardPage() {
                     </h3>
 
                     <p className="mt-1 text-[12px] text-[var(--text-2)]">
-                      Kec. {project.region_name} • {project.category} •{' '}
+                      {project.region_name} • {project.category} •{' '}
                       <span className="font-mono-data font-medium text-[var(--text)]">
                         {formatRupiah(project.budget_rp, true)}
                       </span>

@@ -21,7 +21,7 @@ export function ProjectPopupCard({ project }: { project: EnrichedProject }) {
           {project.category}
         </span>
         <span className="rounded-[var(--r-xs)] border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px] text-[var(--text-2)]">
-          Kec. {project.region_name}
+          {project.region_name}
         </span>
       </div>
 
