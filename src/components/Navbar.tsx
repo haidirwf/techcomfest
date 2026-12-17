@@ -75,8 +75,15 @@ export function Navbar() {
         )}
       </div>
 
-      {!isLanding && mobileOpen && (
-        <nav className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 md:hidden">
+      {!isLanding && (
+        <nav
+          aria-hidden={!mobileOpen}
+          className={`absolute left-0 right-0 top-full border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 py-2.5 shadow-[var(--shadow-pop)] backdrop-blur-md transition-all duration-150 ease-out md:hidden ${
+            mobileOpen
+              ? 'pointer-events-auto translate-y-0 opacity-100'
+              : 'pointer-events-none -translate-y-1.5 opacity-0'
+          }`}
+        >
           <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const active =
@@ -90,6 +97,7 @@ export function Navbar() {
                 <Link
                   key={item.to}
                   to={item.to}
+                  tabIndex={mobileOpen ? 0 : -1}
                   onClick={() => setMobileOpen(false)}
                   className={`flex h-9 items-center gap-2.5 rounded-[var(--r-sm)] px-3 text-[13px] font-medium transition-colors ${
                     active
