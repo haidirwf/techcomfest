@@ -115,6 +115,93 @@ export const SEED_REGIONS: Region[] = [
     center_lat: -6.9277,
     center_lng: 106.9300,
   },
+  // === BANTEN ===
+  {
+    id: 'reg-tangerang',
+    name: 'Kota Tangerang',
+    population: 1895000,
+    center_lat: -6.1783,
+    center_lng: 106.6319,
+  },
+  {
+    id: 'reg-serang',
+    name: 'Kota Serang',
+    population: 692100,
+    center_lat: -6.1200,
+    center_lng: 106.1503,
+  },
+  // === JAWA TENGAH & DIY ===
+  {
+    id: 'reg-solo',
+    name: 'Kota Surakarta',
+    population: 522300,
+    center_lat: -7.5755,
+    center_lng: 110.8243,
+  },
+  {
+    id: 'reg-yogyakarta',
+    name: 'Kota Yogyakarta',
+    population: 415000,
+    center_lat: -7.7956,
+    center_lng: 110.3695,
+  },
+  {
+    id: 'reg-purwokerto',
+    name: 'Kab. Banyumas',
+    population: 1776000,
+    center_lat: -7.4243,
+    center_lng: 109.2391,
+  },
+  {
+    id: 'reg-tegal',
+    name: 'Kota Tegal',
+    population: 273800,
+    center_lat: -6.8694,
+    center_lng: 109.1402,
+  },
+  {
+    id: 'reg-magelang',
+    name: 'Kota Magelang',
+    population: 121500,
+    center_lat: -7.4797,
+    center_lng: 110.2177,
+  },
+  // === JAWA TIMUR ===
+  {
+    id: 'reg-surabaya',
+    name: 'Kota Surabaya',
+    population: 2874000,
+    center_lat: -7.2575,
+    center_lng: 112.7521,
+  },
+  {
+    id: 'reg-malang',
+    name: 'Kota Malang',
+    population: 843800,
+    center_lat: -7.9666,
+    center_lng: 112.6326,
+  },
+  {
+    id: 'reg-sidoarjo',
+    name: 'Kab. Sidoarjo',
+    population: 2082000,
+    center_lat: -7.4478,
+    center_lng: 112.7183,
+  },
+  {
+    id: 'reg-kediri',
+    name: 'Kota Kediri',
+    population: 286800,
+    center_lat: -7.8480,
+    center_lng: 112.0178,
+  },
+  {
+    id: 'reg-banyuwangi',
+    name: 'Kab. Banyuwangi',
+    population: 1708000,
+    center_lat: -8.2192,
+    center_lng: 114.3691,
+  },
 ];
 
 export const SEED_PROJECTS: Project[] = [
@@ -719,6 +806,118 @@ export const SEED_PROJECTS: Project[] = [
     lng: 106.9274,
   },
 ];
+
+function generateJavaProjects(): Project[] {
+  const templates: Array<{
+    category: Project['category'];
+    unit: string;
+    titles: string[];
+    baseBudget: number;
+    baseVol: number;
+  }> = [
+    {
+      category: 'Jalan',
+      unit: 'km',
+      titles: [
+        'Peningkatan & Pengaspalan Jalan Arteri',
+        'Betonisasi Ruas Jalan Kolektor',
+        'Rehabilitasi Jalan Lingkar Perkotaan',
+      ],
+      baseBudget: 5_200_000_000,
+      baseVol: 2.2,
+    },
+    {
+      category: 'Drainase',
+      unit: 'meter',
+      titles: [
+        'Normalisasi Saluran Drainase Primer',
+        'Pembangunan Box Culvert & Gorong-Gorong',
+        'Rehabilitasi Saluran Pengendali Banjir',
+      ],
+      baseBudget: 4_100_000_000,
+      baseVol: 850,
+    },
+    {
+      category: 'Jembatan',
+      unit: 'paket',
+      titles: [
+        'Penggantian Jembatan Penghubung Antar Kecamatan',
+        'Perkuatan Struktur Jembatan Sungai Utama',
+      ],
+      baseBudget: 8_400_000_000,
+      baseVol: 1,
+    },
+    {
+      category: 'Fasum',
+      unit: 'paket',
+      titles: [
+        'Revitalisasi Ruang Terbuka Hijau & Taman Kota',
+        'Pembangunan Pasar Rakyat & Area Parkir',
+        'Penataan Kawasan Pedestrian & Penerangan Jalan',
+      ],
+      baseBudget: 4_600_000_000,
+      baseVol: 1,
+    },
+  ];
+
+  const contractors = [
+    'PT Karya Nusantara Jaya',
+    'PT Marga Graha Konstruksi',
+    'CV Tirta Mandiri Sejahtera',
+    'PT Baja Persada Utama',
+    'PT Cipta Sarana Infrastruktur',
+    'CV Bakti Pembangunan',
+  ];
+
+  const generated: Project[] = [];
+  let seq = 1;
+
+  SEED_REGIONS.forEach((reg, rIdx) => {
+    // 5 projects per region = 130 additional projects across Java (161 total)
+    for (let i = 0; i < 5; i++) {
+      const tpl = templates[(rIdx + i) % templates.length];
+      const titleBase = tpl.titles[(rIdx + i) % tpl.titles.length];
+      const angle = ((rIdx * 5 + i) * 137.5 * Math.PI) / 180;
+      const radius = 0.012 + ((i % 4) * 0.009);
+      const lat = Number((reg.center_lat + Math.sin(angle) * radius).toFixed(4));
+      const lng = Number((reg.center_lng + Math.cos(angle) * radius).toFixed(4));
+
+      const mod = (rIdx + i) % 7;
+      const isCompleted = mod === 0;
+      const isOverdue = mod === 2;
+      const isAnomaly = mod === 4;
+
+      const fiscalYear = isCompleted ? 2025 : 2026;
+      const budgetAbsorbed = isCompleted ? 100 : isAnomaly ? 85 : isOverdue ? 60 : 74 + (i * 4);
+      const physicalProgress = isCompleted ? 100 : isAnomaly ? 46 : isOverdue ? 48 : 76 + (i * 4);
+
+      generated.push({
+        id: `PRJ-JW-${String(seq).padStart(3, '0')}`,
+        region_id: reg.id,
+        title: `${titleBase} ${reg.name} #${i + 1}`,
+        category: tpl.category,
+        contractor: contractors[(rIdx + i) % contractors.length],
+        funding_source: i % 3 === 0 ? 'APBN KemenPUPR' : `APBD ${reg.name}`,
+        budget_rp: Math.round(tpl.baseBudget * (0.85 + ((i % 4) * 0.15))),
+        volume: tpl.unit === 'paket' ? 1 : Number((tpl.baseVol * (0.8 + (i * 0.12))).toFixed(1)),
+        unit: tpl.unit,
+        budget_absorbed_pct: Math.min(100, budgetAbsorbed),
+        physical_progress_pct: Math.min(100, physicalProgress),
+        status: isCompleted ? 'completed' : isAnomaly ? 'anomaly' : isOverdue ? 'overdue' : 'on_track',
+        fiscal_year: fiscalYear,
+        start_date: `${fiscalYear}-02-15`,
+        end_date: `${fiscalYear}-12-15`,
+        lat,
+        lng,
+      });
+      seq++;
+    }
+  });
+
+  return generated;
+}
+
+SEED_PROJECTS.push(...generateJavaProjects());
 
 export const SEED_AUDITS: CitizenAudit[] = [
   // PRJ-SMG-006 (Taman Gedawang) -> 4 dari 5 Tidak Sesuai -> Anomali Warga
