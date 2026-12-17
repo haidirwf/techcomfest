@@ -395,7 +395,45 @@ export function DashboardPage() {
         </div>
       ) : viewMode === 'list' ? (
         <section className="card mt-4 min-h-0 flex-1 overflow-y-auto">
-          <div className="overflow-x-auto">
+          {/* Mobile Card List */}
+          <div className="divide-y divide-[var(--divider)] md:hidden">
+            {filteredProjects.map((project) => (
+              <Link
+                key={project.id}
+                to={`/project/${project.id}`}
+                className="block p-4 transition-colors hover:bg-[var(--surface-2)]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-data text-[11px] text-[var(--text-3)]">
+                    {project.id}
+                  </span>
+                  <StatusBadge status={project.computed_status} />
+                </div>
+                <p className="mt-1.5 text-[13.5px] font-semibold text-[var(--text)]">
+                  {project.title}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-2)]">
+                  <span>
+                    Kec. {project.region_name} • {project.category}
+                  </span>
+                  <span className="font-mono-data font-medium text-[var(--text)]">
+                    {formatRupiah(project.budget_rp, true)}
+                  </span>
+                </div>
+                <div className="font-mono-data mt-1.5 text-[11.5px] text-[var(--text-3)]">
+                  Serapan {project.budget_absorbed_pct}% • Fisik {project.physical_progress_pct}%
+                </div>
+              </Link>
+            ))}
+            {filteredProjects.length === 0 && (
+              <div className="p-8 text-center text-[13px] text-[var(--text-3)]">
+                Tidak ada proyek yang sesuai dengan filter.
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[780px] text-left text-[13.5px]">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--sunken)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-3)]">

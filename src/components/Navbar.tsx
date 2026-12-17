@@ -67,7 +67,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
               aria-expanded={mobileOpen}
-              className="btn btn-ghost h-8 w-8 shrink-0 p-0 md:hidden"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--r-sm)] text-[var(--text-2)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] md:hidden"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
