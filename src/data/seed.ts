@@ -873,12 +873,12 @@ function generateJavaProjects(): Project[] {
   let seq = 1;
 
   SEED_REGIONS.forEach((reg, rIdx) => {
-    // 5 projects per region = 130 additional projects across Java (161 total)
-    for (let i = 0; i < 5; i++) {
+    // 11 projects per region = 308 additional projects across Java (339 total)
+    for (let i = 0; i < 11; i++) {
       const tpl = templates[(rIdx + i) % templates.length];
       const titleBase = tpl.titles[(rIdx + i) % tpl.titles.length];
-      const angle = ((rIdx * 5 + i) * 137.5 * Math.PI) / 180;
-      const radius = 0.012 + ((i % 4) * 0.009);
+      const angle = ((rIdx * 11 + i) * 137.5 * Math.PI) / 180;
+      const radius = 0.01 + ((i % 5) * 0.008);
       const lat = Number((reg.center_lat + Math.sin(angle) * radius).toFixed(4));
       const lng = Number((reg.center_lng + Math.cos(angle) * radius).toFixed(4));
 
